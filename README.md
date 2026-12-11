@@ -8,11 +8,8 @@ Install Node.js, then open a terminal in this folder:
 
 ```sh
 npm install
-npm run setup:python
 npm run dev
 ```
-
-The Python setup installs ReportLab in a local `.venv`. The dev command starts both the Vite app and the local Python invoice endpoint.
 
 Open the local address printed in the terminal.
 
@@ -29,7 +26,7 @@ npm test -- --maxWorkers=2
 - Product photos in `public/assets`, with asset pointers updated to use local files
 - Dependency lockfile and configuration
 - Persistent browser cart and checkout progress
-- Python-generated bank transfer invoice PDFs
+- Server-generated bank transfer invoice PDFs
 
 ## Checkout
 
