@@ -24,9 +24,10 @@ export const Route = createFileRoute("/cart")({
   component: CartPage,
 });
 function CartPage() {
-  const { items, count, total, setQuantity } = useCart();
+  const { items, count, total, setQuantity, ready } = useCart();
   const { addNotification } = useNotifications();
   const deliveryFee = bankTransferDetails.deliveryFee;
+  if (!ready) return <CartPageSkeleton />;
   return <main className="content-wrap checkout-page">
     <div className="checkout-topline"><Link className="back-link" aria-label="Continue shopping" title="Continue shopping" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>{count} {count === 1 ? "item" : "items"}</span></div>
     <h1 className="checkout-title">Shopping cart</h1>

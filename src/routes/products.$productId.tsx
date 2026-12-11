@@ -37,7 +37,7 @@ export const Route = createFileRoute("/products/$productId")({
 
 function ProductDetail() {
   const product = Route.useLoaderData();
-  const { add } = useCart();
+  const { add, ready } = useCart();
   const { addNotification } = useNotifications();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -95,10 +95,10 @@ function ProductDetail() {
               <span>{quantity}</span>
               <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)}>+</button>
             </div>
-            <Button className="detail-buy-now" asChild>
+            <Button className="detail-buy-now" asChild disabled={!ready}>
               <Link to="/cart" onClick={() => { add(product.id, color, quantity); addNotification("Added to cart", `${product.name} is ready for checkout.`); }}>Buy now</Link>
             </Button>
-            <Button className={`detail-add-button ${added ? "is-added" : ""}`} onClick={() => { add(product.id, color, quantity); setAdded(true); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
+            <Button disabled={!ready} className={`detail-add-button ${added ? "is-added" : ""}`} onClick={() => { add(product.id, color, quantity); setAdded(true); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
               {added ? <><Check size={17} /> Added to cart</> : <><ShoppingBag size={17} /> Add to cart</>}
             </Button>
           </div>
