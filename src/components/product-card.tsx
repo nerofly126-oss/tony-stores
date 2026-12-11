@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, ShoppingBag } from "lucide-react";
+import { Check, Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
@@ -11,6 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const { addNotification } = useNotifications();
   const [saved, setSaved] = useState(false);
+  const [added, setAdded] = useState(false);
 
   return (
     <article className="product-card">
@@ -24,15 +25,15 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <Link to="/products/$productId" params={{ productId: product.id }} className="product-card-info">
         <span className="product-title">{product.name}</span>
-        <span className="product-subtitle">{product.category}</span>
+        <span className="product-subtitle">{product.subcategory ?? product.category}</span>
       </Link>
       <div className="product-card-bottom">
         <div className="product-price">
           <strong>{formatPrice(product.price)}</strong>
           {product.originalPrice && <span>{formatPrice(product.originalPrice)}</span>}
         </div>
-        <Button className="add-button product-cart-button" aria-label={`Add ${product.name} to cart`} onClick={() => { add(product.id, product.colors[0] ?? "Default"); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
-          <ShoppingBag size={19} />
+        <Button className={`add-button product-cart-button ${added ? "is-added" : ""}`} aria-label={added ? `${product.name} added to cart` : `Add ${product.name} to cart`} onClick={() => { add(product.id, product.colors[0] ?? "Default"); setAdded(true); window.setTimeout(() => setAdded(false), 900); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
+          {added ? <Check size={19} /> : <ShoppingBag size={19} />}
         </Button>
       </div>
     </article>

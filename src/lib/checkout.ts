@@ -1,6 +1,20 @@
 export type CheckoutItem = { productId: string; quantity: number; variant: string };
 export type CheckoutResult = { status: "not-connected"; message: string } | { status: "ready"; url: string };
 
+export const bankTransferDetails = {
+  bankName: "OPay",
+  accountName: "TONY-Artilugio Stores",
+  accountNumber: "8131047483",
+  whatsappNumber: "+2348131047483",
+  deliveryFee: 4000,
+} as const;
+
+export function createOrderReference(date = new Date()) {
+  const datePart = date.toISOString().slice(0, 10).replaceAll("-", "");
+  const randomPart = crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase();
+  return `TS-${datePart}-${randomPart}`;
+}
+
 // Replace this adapter with Shopify cartCreate when the store is connected.
 // Checkout must use Shopify variant IDs and Shopify-authoritative pricing.
 export function prepareCheckout(items: CheckoutItem[]): CheckoutResult {

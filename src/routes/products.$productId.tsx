@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
@@ -60,7 +60,7 @@ function ProductDetail() {
           </div>
         </div>
         <section className="detail-copy" aria-labelledby="product-title">
-          <p className="detail-category">{product.category}</p>
+          <p className="detail-category">{product.subcategory ?? product.category}</p>
           <h1 className="detail-title" id="product-title">{product.name}</h1>
 
           <div className="detail-price-row">
@@ -98,8 +98,8 @@ function ProductDetail() {
             <Button className="detail-buy-now" asChild>
               <Link to="/cart" onClick={() => { add(product.id, color, quantity); addNotification("Added to cart", `${product.name} is ready for checkout.`); }}>Buy now</Link>
             </Button>
-            <Button className="detail-add-button" onClick={() => { add(product.id, color, quantity); setAdded(true); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
-              {added ? "Added to cart" : "Add to cart"}
+            <Button className={`detail-add-button ${added ? "is-added" : ""}`} onClick={() => { add(product.id, color, quantity); setAdded(true); toast.success(`${product.name} added to cart`); addNotification("Added to cart", `${product.name} is now in your cart.`); }}>
+              {added ? <><Check size={17} /> Added to cart</> : <><ShoppingBag size={17} /> Add to cart</>}
             </Button>
           </div>
 
@@ -113,7 +113,7 @@ function ProductDetail() {
           <h2>Product details</h2>
           <p>{product.description}</p>
           <dl>
-            <div><dt>Category</dt><dd>{product.category}</dd></div>
+            <div><dt>Category</dt><dd>{product.subcategory ? `${product.category} · ${product.subcategory}` : product.category}</dd></div>
             <div><dt>Available colour</dt><dd>{product.colors.join(", ") || "Default"}</dd></div>
           </dl>
         </div>

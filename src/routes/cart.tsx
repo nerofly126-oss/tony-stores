@@ -1,10 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { getProduct, formatPrice } from "@/lib/catalog";
-import { prepareCheckout } from "@/lib/checkout";
+import { bankTransferDetails } from "@/lib/checkout";
 import { useNotifications } from "@/lib/notifications";
 import { CartPageSkeleton } from "@/components/page-skeletons";
 import { toast } from "sonner";
@@ -27,8 +26,7 @@ export const Route = createFileRoute("/cart")({
 function CartPage() {
   const { items, count, total, setQuantity } = useCart();
   const { addNotification } = useNotifications();
-  const [checkoutMessage, setCheckoutMessage] = useState("");
-  function checkout() { const result = prepareCheckout(items); if (result.status === "not-connected") { setCheckoutMessage(result.message); toast.error("Checkout is not available yet", { description: result.message }); addNotification("Checkout unavailable", result.message); } else window.location.assign(result.url); }
+  const deliveryFee = bankTransferDetails.deliveryFee;
   return <main className="content-wrap checkout-page">
     <div className="checkout-topline"><Link className="back-link" aria-label="Continue shopping" title="Continue shopping" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>{count} {count === 1 ? "item" : "items"}</span></div>
     <h1 className="checkout-title">Shopping cart</h1>
@@ -45,7 +43,7 @@ function CartPage() {
             <div className="checkout-line-total"><strong>{formatPrice(product.price * item.quantity)}</strong><Button variant="ghost" size="icon" aria-label={`Remove ${product.name}`} title="Remove item" onClick={() => { setQuantity(item.productId, item.variant, 0); toast(`${product.name} removed from cart`); addNotification("Removed from cart", `${product.name} was removed from your cart.`); }}><Trash2 /></Button></div>
           </article>;
         })}</section>
-        <aside className="cart-summary"><h2>Order summary</h2><div className="summary-line"><span>Subtotal</span><strong>{formatPrice(total)}</strong></div><div className="summary-line"><span>Delivery</span><span>Calculated at checkout</span></div><div className="summary-total"><span>Total</span><strong>{formatPrice(total)}</strong></div><Button className="checkout-button" onClick={checkout}>Continue to checkout</Button><p className="checkout-note">Checkout will be available when the store launches.</p>{checkoutMessage && <p role="status" className="checkout-message">{checkoutMessage}</p>}</aside>
+        <aside className="cart-summary"><h2>Order summary</h2><div className="summary-line"><span>Items subtotal</span><strong>{formatPrice(total)}</strong></div><div className="summary-line"><span>Delivery</span><span>{formatPrice(deliveryFee)}</span></div><div className="summary-total"><span>Total</span><strong>{formatPrice(total + deliveryFee)}</strong></div><Button asChild className="checkout-button"><Link to="/checkout">Continue to checkout</Link></Button><p className="checkout-note">Pay by bank transfer. Orders are checked manually before dispatch.</p></aside>
       </div>
     </>}
   </main>;

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/product-card";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
-import { categories, filterProducts, products } from "@/lib/catalog";
+import { categoryGroups, filterProducts, products } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   pendingMs: 100,
@@ -58,7 +58,16 @@ function Index() {
             <label className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><input id="product-search" type="search" aria-label="Search products" placeholder="Search products" value={q} onChange={(event) => { navigate({ search: { category, q: event.target.value }, replace: true, resetScroll: false }).catch(console.error); }} className="catalog-search" /></label>
             <Button variant="outline" className="filter-toggle" aria-expanded={filtersOpen} aria-controls="category-filter-menu" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? <X size={17} /> : <ListFilter size={17} />}<span>Filter</span></Button>
           </div>
-          {filtersOpen && <div className="category-filter-menu" id="category-filter-menu" aria-label="Filter by category">{categories.map((item) => <Button key={item} variant="ghost" className={`sidebar-category ${category === item ? "is-active" : ""}`} onClick={() => { changeCategory(item); setFiltersOpen(false); }} aria-pressed={category === item}>{item}</Button>)}</div>}
+          {filtersOpen && <div className="category-filter-menu" id="category-filter-menu" aria-label="Filter by category">
+            <Button variant="ghost" className={`sidebar-category ${category === "All products" ? "is-active" : ""}`} onClick={() => { changeCategory("All products"); setFiltersOpen(false); }} aria-pressed={category === "All products"}>All products</Button>
+            {categoryGroups.map((group) => <section className="category-filter-group" key={group.label}>
+              <Button variant="ghost" className={`sidebar-category ${category === group.label ? "is-active" : ""}`} onClick={() => { changeCategory(group.label); setFiltersOpen(false); }} aria-pressed={category === group.label}>{group.label}</Button>
+              {group.subcategories.length > 0 && <div className="category-filter-children">{group.subcategories.map((subcategory) => {
+                const selectedCategory = `${group.label}: ${subcategory}`;
+                return <Button key={subcategory} variant="ghost" className={`sidebar-category filter-subcategory ${category === selectedCategory ? "is-active" : ""}`} onClick={() => { changeCategory(selectedCategory); setFiltersOpen(false); }} aria-pressed={category === selectedCategory}>{subcategory}</Button>;
+              })}</div>}
+            </section>)}
+          </div>}
           {filtered.length > 0 ? <div className="product-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: "All products", q: "" }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
         </div>
       </div>

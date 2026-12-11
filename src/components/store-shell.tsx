@@ -44,7 +44,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <Link to="/" search={{ category: "All products", q: "" }} className="footer-wordmark" aria-label="TONY STORES home">TONY</Link>
       <div className="footer-bottom">
         <div className="footer-links">
-          <div><h2>Shop</h2><Link to="/" search={{ category: "Audio", q: "" }} hash="catalog">Audio</Link><Link to="/" search={{ category: "Wearables", q: "" }} hash="catalog">Wearables</Link><Link to="/" search={{ category: "Accessories", q: "" }} hash="catalog">Accessories</Link></div>
+          <div><h2>Shop</h2><Link to="/" search={{ category: "Phones", q: "" }} hash="catalog">Phones</Link><Link to="/" search={{ category: "PCs & Laptops", q: "" }} hash="catalog">PCs &amp; Laptops</Link><Link to="/" search={{ category: "Accessories", q: "" }} hash="catalog">Accessories</Link></div>
           <div><h2>Store</h2><Link to="/cart">Your cart ({count})</Link><span>New collection coming soon</span></div>
         </div>
         <nav className="footer-social" aria-label="Social media">
