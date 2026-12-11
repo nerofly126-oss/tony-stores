@@ -1,0 +1,62 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ListFilter, Search, X } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { ProductCard } from "@/components/product-card";
+import { CatalogPageSkeleton } from "@/components/page-skeletons";
+import { categories, filterProducts, products } from "@/lib/catalog";
+
+export const Route = createFileRoute("/")({
+  pendingMs: 100,
+  pendingComponent: CatalogPageSkeleton,
+  validateSearch: z.object({ category: z.string().catch("All products").default("All products"), q: z.string().catch("").default("") }),
+  head: () => ({ meta: [
+    { title: "TONY STORES | Everyday Gadgets & Accessories" },
+    { name: "description", content: "Find your next everyday essential at TONY STORES. Explore headphones, earbuds, wearables and accessories, priced in Nigerian naira." },
+    { property: "og:title", content: "TONY STORES | Everyday Gadgets & Accessories" },
+    { property: "og:description", content: "Explore headphones, earbuds, wearables and accessories at TONY STORES." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: Index,
+});
+
+function Index() {
+  const { category, q } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const filtered = filterProducts(category, q, "featured");
+  const featuredProduct = products[featuredIndex % products.length];
+  useEffect(() => {
+    const interval = window.setInterval(() => setFeaturedIndex((index) => (index + 1) % products.length), 6000);
+    return () => window.clearInterval(interval);
+  }, []);
+  function changeCategory(next: string) { navigate({ search: { category: next, q }, hash: "catalog" }).catch(console.error); }
+  return <>
+    <section className="featured-wrap" aria-label="Featured products">
+      <div className="featured-card" role="region" aria-roledescription="carousel" aria-label="Featured products">
+        <img key={featuredProduct.id} src={featuredProduct.image} alt={featuredProduct.name} className="featured-image" fetchPriority="high" />
+        <div className="featured-copy" aria-live="polite"><span>Featured</span><h1>{featuredProduct.name}</h1><Link to="/products/$productId" params={{ productId: featuredProduct.id }} className="featured-link">View product</Link></div>
+        <div className="featured-controls" aria-label="Featured product controls">
+          <div className="featured-dots">{products.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
+          <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + products.length) % products.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % products.length)}><ArrowRight size={16} /></button></div>
+        </div>
+      </div>
+    </section>
+    <section className="catalog" id="catalog">
+      <div className="catalog-heading"><div><h2>Explore products</h2></div><span className="catalog-count">{filtered.length} products</span></div>
+      <div className="catalog-layout">
+        <div className="catalog-main">
+          <div className="catalog-toolbar">
+            <label className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><input id="product-search" type="search" aria-label="Search products" placeholder="Search products" value={q} onChange={(event) => { navigate({ search: { category, q: event.target.value }, replace: true, resetScroll: false }).catch(console.error); }} className="catalog-search" /></label>
+            <Button variant="outline" className="filter-toggle" aria-expanded={filtersOpen} aria-controls="category-filter-menu" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? <X size={17} /> : <ListFilter size={17} />}<span>Filter</span></Button>
+          </div>
+          {filtersOpen && <div className="category-filter-menu" id="category-filter-menu" aria-label="Filter by category">{categories.map((item) => <Button key={item} variant="ghost" className={`sidebar-category ${category === item ? "is-active" : ""}`} onClick={() => { changeCategory(item); setFiltersOpen(false); }} aria-pressed={category === item}>{item}</Button>)}</div>}
+          {filtered.length > 0 ? <div className="product-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: "All products", q: "" }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
+        </div>
+      </div>
+    </section>
+  </>;
+}
