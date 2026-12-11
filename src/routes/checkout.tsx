@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Copy, ExternalLink, Share2 } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Share2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
@@ -43,6 +43,22 @@ async function shareInvoiceToWhatsApp(file: File, message: string, orderReferenc
   } catch (error) {
     return error instanceof DOMException && error.name === "AbortError" ? "cancelled" as const : "failed" as const;
   }
+}
+
+function downloadInvoice(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function openWhatsAppWithOrder(message: string) {
+  const number = bankTransferDetails.whatsappNumber.replace(/\D/g, "");
+  window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 }
 
 function CheckoutPage() {
@@ -101,6 +117,15 @@ function CheckoutPage() {
       "Payment is awaiting store verification. The order invoice PDF is attached.",
     ].join("\n");
     setShareMessage(message);
+    const supportsFileShare = navigator.share !== undefined && navigator.canShare?.({ files: [file] }) === true;
+    if (!supportsFileShare) {
+      downloadInvoice(file);
+      openWhatsAppWithOrder(message);
+      clear();
+      setShareError("The invoice PDF was downloaded and WhatsApp opened with your order details. Attach the downloaded PDF in WhatsApp.");
+      return;
+    }
+
     const result = await shareInvoiceToWhatsApp(file, message, newOrderReference);
     if (result === "shared") clear();
     if (result === "unsupported") setShareError("This browser cannot share PDF files. Open checkout on a phone browser that supports file sharing to send the invoice and order together.");
@@ -111,6 +136,14 @@ function CheckoutPage() {
   async function retryInvoiceShare() {
     if (!invoiceFile || !orderReference) return;
     setShareError("");
+    const supportsFileShare = navigator.share !== undefined && navigator.canShare?.({ files: [invoiceFile] }) === true;
+    if (!supportsFileShare) {
+      downloadInvoice(invoiceFile);
+      openWhatsAppWithOrder(shareMessage);
+      clear();
+      setShareError("The invoice PDF was downloaded and WhatsApp opened with your order details. Attach the downloaded PDF in WhatsApp.");
+      return;
+    }
     const result = await shareInvoiceToWhatsApp(invoiceFile, shareMessage, orderReference);
     if (result === "shared") clear();
     if (result === "unsupported") setShareError("This browser cannot share PDF files. Open checkout on a phone browser that supports file sharing to send the invoice and order together.");
@@ -128,6 +161,7 @@ function CheckoutPage() {
         <p className="invoice-ready-copy">The invoice PDF and order details will be shared together. Choose WhatsApp in your device's share sheet, then send the message. Payment remains pending until the store verifies the transfer.</p>
         <div className="invoice-ready-actions">
           <Button className="transfer-confirm-button" onClick={() => { void retryInvoiceShare(); }}><Share2 size={17} /> Share invoice and order together</Button>
+          <Button variant="outline" onClick={() => downloadInvoice(invoiceFile)}><Download size={16} /> Download invoice PDF</Button>
         </div>
         {shareError && <p className="transfer-status-note" role="status">{shareError}</p>}
       </section>

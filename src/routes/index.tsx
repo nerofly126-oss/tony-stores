@@ -55,7 +55,7 @@ function Index() {
       <div className="catalog-layout">
         <div className="catalog-main">
           <div className="catalog-toolbar">
-            <label className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><input id="product-search" type="search" aria-label="Search products" placeholder="Search products" value={q} onChange={(event) => { navigate({ search: { category, q: event.target.value }, replace: true, resetScroll: false }).catch(console.error); }} className="catalog-search" /></label>
+            <Link to="/search" search={{ q }} aria-label={q ? `Search products: ${q}` : "Search products"} className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><span className="catalog-search-placeholder">{q || "Search products"}</span></Link>
             <Button variant="outline" className="filter-toggle" aria-expanded={filtersOpen} aria-controls="category-filter-menu" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? <X size={17} /> : <ListFilter size={17} />}<span>Filter</span></Button>
           </div>
           {filtersOpen && <div className="category-filter-menu" id="category-filter-menu" aria-label="Filter by category">
