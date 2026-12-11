@@ -944,8 +944,7 @@
 .footer-links a:hover { color: #173c7d; }
 .footer-social h2 { margin: 0 0 9px; color: #222; font-size: 9px; font-weight: 700; text-align: right; text-transform: uppercase; }
 .footer-social-links { display: flex; align-items: center; gap: 7px; }
-.footer-social-links a { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #d8d6cf; border-radius: 50%; color: #343434; transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
-.footer-social-links a:hover { border-color: #292929; background: #292929; color: #fff; }
+.footer-social-placeholder { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #d8d6cf; border-radius: 50%; color: #343434; }
 .footer-social-links svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .footer-social-links svg.social-fill { fill: currentColor; stroke: none; }
 .footer-newsletter { align-self: start; }

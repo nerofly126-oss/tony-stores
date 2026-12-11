@@ -21,6 +21,11 @@ export const Route = createFileRoute("/products/$productId")({
     meta: [
       { title: `${loaderData?.name ?? "Product unavailable"} | TONY STORES` },
       { name: "description", content: loaderData?.description ?? "Explore gadgets and accessories at TONY STORES." },
+      { property: "og:title", content: `${loaderData?.name ?? "Product unavailable"} | TONY STORES` },
+      { property: "og:description", content: loaderData?.description ?? "Explore gadgets and accessories at TONY STORES." },
+      { property: "og:type", content: "website" }, { property: "og:image", content: "https://tonystores.vercel.app/favicon.svg" },
+      { property: "og:image:alt", content: "TONY STORES logo" }, { name: "twitter:card", content: "summary" },
+      { name: "twitter:image", content: "https://tonystores.vercel.app/favicon.svg" },
     ],
   }),
   component: ProductDetail,
