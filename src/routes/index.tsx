@@ -17,9 +17,11 @@ export const Route = createFileRoute("/")({
     { name: "description", content: "Find your next everyday essential at TONY STORES. Explore headphones, earbuds, wearables and accessories, priced in Nigerian naira." },
     { property: "og:title", content: "TONY STORES | Everyday Gadgets & Accessories" },
     { property: "og:description", content: "Explore headphones, earbuds, wearables and accessories at TONY STORES." },
-    { property: "og:type", content: "website" }, { property: "og:image", content: "https://tonystores.vercel.app/favicon.svg" },
+    { property: "og:type", content: "website" }, { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },
+    { property: "og:image:type", content: "image/png" }, { property: "og:image:width", content: "512" },
+    { property: "og:image:height", content: "512" },
     { property: "og:image:alt", content: "TONY STORES logo" }, { name: "twitter:card", content: "summary" },
-    { name: "twitter:image", content: "https://tonystores.vercel.app/favicon.svg" },
+    { name: "twitter:image", content: "https://tonystores.vercel.app/favicon.png" },
   ] }),
   component: Index,
 });
