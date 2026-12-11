@@ -935,13 +935,19 @@
 .footer-picks-label { flex: 0 0 auto; color: #77756e; font-size: 8px; letter-spacing: .13em; }
 .footer-pick { display: inline-flex; align-items: center; gap: 7px; color: #66645f; font-size: 8px; text-decoration: none; white-space: nowrap; }
 .footer-pick img { width: 32px; height: 30px; border-radius: 3px; object-fit: cover; }
-.footer-wordmark { display: block; width: fit-content; margin: 8px auto 5px; color: #173c7d; font-size: clamp(110px, 21vw, 290px); font-weight: 700; letter-spacing: -.105em; line-height: .9; text-decoration: none; }
-.footer-bottom { display: grid; grid-template-columns: 1fr; gap: 30px; padding: 18px 0 17px; border-top: 1px solid #e9e7df; }
+.footer-wordmark { display: block; width: fit-content; margin: 8px auto 5px; color: #666; font-size: clamp(110px, 21vw, 290px); font-weight: 700; letter-spacing: -.105em; line-height: .9; text-decoration: none; }
+.footer-bottom { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 30px; padding: 18px 0 17px; border-top: 1px solid #e9e7df; }
 .footer-links { display: flex; gap: clamp(34px, 8vw, 120px); }
 .footer-links > div { display: grid; align-content: start; gap: 7px; }
 .footer-links h2 { margin: 0 0 2px; color: #222; font-size: 9px; font-weight: 700; text-transform: uppercase; }
 .footer-links a, .footer-links span { color: #66645f; font-size: 9px; text-decoration: none; }
 .footer-links a:hover { color: #173c7d; }
+.footer-social h2 { margin: 0 0 9px; color: #222; font-size: 9px; font-weight: 700; text-align: right; text-transform: uppercase; }
+.footer-social-links { display: flex; align-items: center; gap: 7px; }
+.footer-social-links a { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid #d8d6cf; border-radius: 50%; color: #343434; transition: background 160ms ease, color 160ms ease, border-color 160ms ease; }
+.footer-social-links a:hover { border-color: #292929; background: #292929; color: #fff; }
+.footer-social-links svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.footer-social-links svg.social-fill { fill: currentColor; stroke: none; }
 .footer-newsletter { align-self: start; }
 .footer-newsletter label { display: block; margin-bottom: 9px; color: #222; font-size: 9px; font-weight: 700; text-transform: uppercase; }
 .footer-newsletter > div { display: flex; border-bottom: 1px solid #aaa79d; }
@@ -960,6 +966,7 @@
   .footer-wordmark { margin: 20px auto 17px; font-size: clamp(90px, 25vw, 160px); }
   .footer-bottom { grid-template-columns: 1fr; gap: 23px; padding: 15px 0; }
   .footer-links { justify-content: space-between; gap: 20px; }
+  .footer-social h2 { text-align: left; }
   .footer-newsletter { max-width: none; }
   .footer-legal { flex-direction: column; gap: 5px; }
 }
