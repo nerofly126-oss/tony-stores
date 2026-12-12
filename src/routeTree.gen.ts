@@ -10,17 +10,31 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WishlistRouteImport } from './routes/wishlist'
+import { Route as ApiAdminRouteImport } from './routes/api/admin'
 import { Route as ApiInvoiceRouteImport } from './routes/api/invoice'
+import { Route as ApiReviewsRouteImport } from './routes/api/reviews'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
+import { Route as ApiAdminFeaturedRouteImport } from './routes/api/admin.featured'
+import { Route as ApiAdminProductsRouteImport } from './routes/api/admin.products'
+import { Route as ApiAdminReviewsRouteImport } from './routes/api/admin.reviews'
+import { Route as ApiAdminSettingsRouteImport } from './routes/api/admin.settings'
+import { Route as ApiAdminUploadRouteImport } from './routes/api/admin.upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CartRoute = CartRouteImport.update({
@@ -48,9 +62,24 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WishlistRoute = WishlistRouteImport.update({
+  id: '/wishlist',
+  path: '/wishlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminRoute = ApiAdminRouteImport.update({
+  id: '/api/admin',
+  path: '/api/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiInvoiceRoute = ApiInvoiceRouteImport.update({
   id: '/api/invoice',
   path: '/api/invoice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewsRoute = ApiReviewsRouteImport.update({
+  id: '/api/reviews',
+  path: '/api/reviews',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
@@ -58,79 +87,162 @@ const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
   path: '/products/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminFeaturedRoute = ApiAdminFeaturedRouteImport.update({
+  id: '/featured',
+  path: '/featured',
+  getParentRoute: () => ApiAdminRoute,
+} as any)
+const ApiAdminProductsRoute = ApiAdminProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => ApiAdminRoute,
+} as any)
+const ApiAdminReviewsRoute = ApiAdminReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => ApiAdminRoute,
+} as any)
+const ApiAdminSettingsRoute = ApiAdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ApiAdminRoute,
+} as any)
+const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => ApiAdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
+  '/wishlist': typeof WishlistRoute
+  '/api/admin': typeof ApiAdminRouteWithChildren
   '/api/invoice': typeof ApiInvoiceRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/api/admin/featured': typeof ApiAdminFeaturedRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/reviews': typeof ApiAdminReviewsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
+  '/wishlist': typeof WishlistRoute
+  '/api/admin': typeof ApiAdminRouteWithChildren
   '/api/invoice': typeof ApiInvoiceRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/api/admin/featured': typeof ApiAdminFeaturedRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/reviews': typeof ApiAdminReviewsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/privacy': typeof PrivacyRoute
   '/search': typeof SearchRoute
   '/terms': typeof TermsRoute
+  '/wishlist': typeof WishlistRoute
+  '/api/admin': typeof ApiAdminRouteWithChildren
   '/api/invoice': typeof ApiInvoiceRoute
+  '/api/reviews': typeof ApiReviewsRoute
   '/products/$productId': typeof ProductsProductIdRoute
+  '/api/admin/featured': typeof ApiAdminFeaturedRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/reviews': typeof ApiAdminReviewsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/privacy'
     | '/search'
     | '/terms'
+    | '/wishlist'
+    | '/api/admin'
     | '/api/invoice'
+    | '/api/reviews'
     | '/products/$productId'
+    | '/api/admin/featured'
+    | '/api/admin/products'
+    | '/api/admin/reviews'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/privacy'
     | '/search'
     | '/terms'
+    | '/wishlist'
+    | '/api/admin'
     | '/api/invoice'
+    | '/api/reviews'
     | '/products/$productId'
+    | '/api/admin/featured'
+    | '/api/admin/products'
+    | '/api/admin/reviews'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/cart'
     | '/checkout'
     | '/privacy'
     | '/search'
     | '/terms'
+    | '/wishlist'
+    | '/api/admin'
     | '/api/invoice'
+    | '/api/reviews'
     | '/products/$productId'
+    | '/api/admin/featured'
+    | '/api/admin/products'
+    | '/api/admin/reviews'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   PrivacyRoute: typeof PrivacyRoute
   SearchRoute: typeof SearchRoute
   TermsRoute: typeof TermsRoute
+  WishlistRoute: typeof WishlistRoute
+  ApiAdminRoute: typeof ApiAdminRouteWithChildren
   ApiInvoiceRoute: typeof ApiInvoiceRoute
+  ApiReviewsRoute: typeof ApiReviewsRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
 }
 
@@ -141,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cart': {
@@ -178,11 +297,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wishlist': {
+      id: '/wishlist'
+      path: '/wishlist'
+      fullPath: '/wishlist'
+      preLoaderRoute: typeof WishlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin': {
+      id: '/api/admin'
+      path: '/api/admin'
+      fullPath: '/api/admin'
+      preLoaderRoute: typeof ApiAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/invoice': {
       id: '/api/invoice'
       path: '/api/invoice'
       fullPath: '/api/invoice'
       preLoaderRoute: typeof ApiInvoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviews': {
+      id: '/api/reviews'
+      path: '/api/reviews'
+      fullPath: '/api/reviews'
+      preLoaderRoute: typeof ApiReviewsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products/$productId': {
@@ -192,17 +332,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/featured': {
+      id: '/api/admin/featured'
+      path: '/featured'
+      fullPath: '/api/admin/featured'
+      preLoaderRoute: typeof ApiAdminFeaturedRouteImport
+      parentRoute: typeof ApiAdminRoute
+    }
+    '/api/admin/products': {
+      id: '/api/admin/products'
+      path: '/products'
+      fullPath: '/api/admin/products'
+      preLoaderRoute: typeof ApiAdminProductsRouteImport
+      parentRoute: typeof ApiAdminRoute
+    }
+    '/api/admin/reviews': {
+      id: '/api/admin/reviews'
+      path: '/reviews'
+      fullPath: '/api/admin/reviews'
+      preLoaderRoute: typeof ApiAdminReviewsRouteImport
+      parentRoute: typeof ApiAdminRoute
+    }
+    '/api/admin/settings': {
+      id: '/api/admin/settings'
+      path: '/settings'
+      fullPath: '/api/admin/settings'
+      preLoaderRoute: typeof ApiAdminSettingsRouteImport
+      parentRoute: typeof ApiAdminRoute
+    }
+    '/api/admin/upload': {
+      id: '/api/admin/upload'
+      path: '/upload'
+      fullPath: '/api/admin/upload'
+      preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof ApiAdminRoute
+    }
   }
 }
 
+interface ApiAdminRouteChildren {
+  ApiAdminFeaturedRoute: typeof ApiAdminFeaturedRoute
+  ApiAdminProductsRoute: typeof ApiAdminProductsRoute
+  ApiAdminReviewsRoute: typeof ApiAdminReviewsRoute
+  ApiAdminSettingsRoute: typeof ApiAdminSettingsRoute
+  ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+}
+
+const ApiAdminRouteChildren: ApiAdminRouteChildren = {
+  ApiAdminFeaturedRoute: ApiAdminFeaturedRoute,
+  ApiAdminProductsRoute: ApiAdminProductsRoute,
+  ApiAdminReviewsRoute: ApiAdminReviewsRoute,
+  ApiAdminSettingsRoute: ApiAdminSettingsRoute,
+  ApiAdminUploadRoute: ApiAdminUploadRoute,
+}
+
+const ApiAdminRouteWithChildren = ApiAdminRoute._addFileChildren(
+  ApiAdminRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   PrivacyRoute: PrivacyRoute,
   SearchRoute: SearchRoute,
   TermsRoute: TermsRoute,
+  WishlistRoute: WishlistRoute,
+  ApiAdminRoute: ApiAdminRouteWithChildren,
   ApiInvoiceRoute: ApiInvoiceRoute,
+  ApiReviewsRoute: ApiReviewsRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
 }
 export const routeTree = rootRouteImport

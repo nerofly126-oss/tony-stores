@@ -14,6 +14,8 @@ import { StoreShell } from "@/components/store-shell";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { NotificationsProvider } from "@/lib/notifications";
+import { ProductCatalogProvider } from "@/lib/product-catalog";
+import { WishlistProvider } from "@/lib/wishlist";
 
 import appCss from "../styles.css?url";
 
@@ -123,7 +125,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <CartProvider><NotificationsProvider><StoreShell><Outlet /></StoreShell></NotificationsProvider><Toaster position="top-right" theme="light" /></CartProvider>
+      <ProductCatalogProvider><CartProvider><WishlistProvider><NotificationsProvider><StoreShell><Outlet /></StoreShell></NotificationsProvider><Toaster position="top-right" theme="light" /></WishlistProvider></CartProvider></ProductCatalogProvider>
     </QueryClientProvider>
   );
 }

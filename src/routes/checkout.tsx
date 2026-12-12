@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { formatPrice, getProduct } from "@/lib/catalog";
-import { bankTransferDetails, createOrderReference } from "@/lib/checkout";
+import { bankTransferDetails, createOrderReference, type BankAccountDetails } from "@/lib/checkout";
+import { loadStoreBankDetails } from "@/lib/store-settings.functions";
 import { CartPageSkeleton } from "@/components/page-skeletons";
 import { toast } from "sonner";
 
@@ -58,9 +59,9 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
-async function copyAccountNumber() {
+async function copyAccountNumber(accountNumber: string) {
   try {
-    await navigator.clipboard.writeText(bankTransferDetails.accountNumber);
+    await navigator.clipboard.writeText(accountNumber);
     toast.success("Account number copied");
   } catch {
     toast.error("Could not copy account number");
@@ -113,6 +114,7 @@ function invoiceMessage(payload: InvoicePayload) {
 
 function CheckoutPage() {
   const { items, total, clear, ready: cartReady } = useCart();
+  const [bankDetails, setBankDetails] = useState<BankAccountDetails>(bankTransferDetails);
   const [customer, setCustomer] = useState<InvoiceCustomer>({ name: "", phone: "", address: "", payerName: "" });
   const [rememberDetails, setRememberDetails] = useState(false);
   const [checkoutReady, setCheckoutReady] = useState(false);
@@ -129,6 +131,16 @@ function CheckoutPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const deliveryFee = bankTransferDetails.deliveryFee;
   const orderTotal = total + deliveryFee;
+
+  useEffect(() => {
+    let cancelled = false;
+    loadStoreBankDetails().then((details) => {
+      if (!cancelled) setBankDetails(details);
+    }).catch((error: unknown) => {
+      console.error("Could not load checkout bank details.", error);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -219,7 +231,7 @@ function CheckoutPage() {
         return product ? [{ name: product.name, variant: item.variant, quantity: item.quantity, unitPrice: product.price }] : [];
       }),
       deliveryFee,
-      transferAccount: bankTransferDetails,
+      transferAccount: bankDetails,
     };
     const message = invoiceMessage(payload);
     setSecondsRemaining(30);
@@ -354,9 +366,9 @@ function CheckoutPage() {
         <section className="transfer-panel">
           <div className="transfer-section-heading"><span>2</span><div><h2>Transfer the order total</h2><p>Make one transfer to the account below, then mark it as sent.</p></div></div>
           <div className="transfer-bank-card">
-            <div><span>Bank</span><strong>{bankTransferDetails.bankName}</strong></div>
-            <div><span>Account name</span><strong>{bankTransferDetails.accountName}</strong></div>
-            <div className="transfer-account-number"><span>Account number</span><strong>{bankTransferDetails.accountNumber}</strong><Button type="button" variant="outline" size="icon" aria-label="Copy account number" onClick={() => { void copyAccountNumber(); }}><Copy size={15} /></Button></div>
+            <div><span>Bank</span><strong>{bankDetails.bankName}</strong></div>
+            <div><span>Account name</span><strong>{bankDetails.accountName}</strong></div>
+            <div className="transfer-account-number"><span>Account number</span><strong>{bankDetails.accountNumber}</strong><Button type="button" variant="outline" size="icon" aria-label="Copy account number" onClick={() => { void copyAccountNumber(bankDetails.accountNumber); }}><Copy size={15} /></Button></div>
             <div className="transfer-amount"><span>Amount to transfer</span><strong>{formatPrice(orderTotal)}</strong></div>
           </div>
           <div className="transfer-form-grid transfer-sender-grid">

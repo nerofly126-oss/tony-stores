@@ -4,9 +4,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-grid";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
 import { categoryGroups, filterProducts, products } from "@/lib/catalog";
+import { loadFeaturedCatalogIds } from "@/lib/catalog.functions";
+import { useProductCatalog } from "@/lib/product-catalog";
 
 export const Route = createFileRoute("/")({
   pendingMs: 100,
@@ -28,25 +30,34 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const catalog = useProductCatalog();
   const { category, q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
   const filtered = filterProducts(category, q, "featured");
-  const featuredProduct = products[featuredIndex % products.length];
+  const selectedFeaturedProducts = featuredIds.length > 0 ? catalog.filter((product) => featuredIds.includes(product.id)) : catalog;
+  const carouselProducts = selectedFeaturedProducts.length > 0 ? selectedFeaturedProducts : catalog;
+  const featuredProduct = carouselProducts[featuredIndex % carouselProducts.length] ?? products[0];
   useEffect(() => {
-    const interval = window.setInterval(() => setFeaturedIndex((index) => (index + 1) % products.length), 6000);
-    return () => window.clearInterval(interval);
+    loadFeaturedCatalogIds().then(setFeaturedIds).catch((error: unknown) => console.error("Featured products could not be loaded.", error));
   }, []);
+  useEffect(() => {
+    if (carouselProducts.length < 2) return;
+    const interval = window.setInterval(() => setFeaturedIndex((index) => (index + 1) % carouselProducts.length), 6000);
+    return () => window.clearInterval(interval);
+  }, [carouselProducts.length]);
+  useEffect(() => { setFeaturedIndex(0); }, [featuredIds]);
   function changeCategory(next: string) { navigate({ search: { category: next, q }, hash: "catalog" }).catch(console.error); }
   return <>
     <section className="featured-wrap" aria-label="Featured products">
       <div className="featured-card" role="region" aria-roledescription="carousel" aria-label="Featured products">
         <img key={featuredProduct.id} src={featuredProduct.image} alt={featuredProduct.name} className="featured-image" fetchPriority="high" />
-        <div className="featured-copy" aria-live="polite"><span>Featured</span><h1>{featuredProduct.name}</h1><Link to="/products/$productId" params={{ productId: featuredProduct.id }} className="featured-link">View product</Link></div>
+        <div className="featured-copy" aria-live="polite"><span>{featuredProduct.originalPrice && featuredProduct.originalPrice > featuredProduct.price ? "On sale" : featuredProduct.tag || "Featured"}</span><h1>{featuredProduct.name}</h1><Link to="/products/$productId" params={{ productId: featuredProduct.id }} className="featured-link">View product</Link></div>
         <div className="featured-controls" aria-label="Featured product controls">
-          <div className="featured-dots">{products.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
-          <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + products.length) % products.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % products.length)}><ArrowRight size={16} /></button></div>
+          <div className="featured-dots">{carouselProducts.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
+          {carouselProducts.length > 1 && <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + carouselProducts.length) % carouselProducts.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % carouselProducts.length)}><ArrowRight size={16} /></button></div>}
         </div>
       </div>
     </section>
@@ -68,7 +79,7 @@ function Index() {
               })}</div>}
             </section>)}
           </div>}
-          {filtered.length > 0 ? <div className="product-grid">{filtered.map((product) => <ProductCard key={product.id} product={product} />)}</div> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: "All products", q: "" }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
+          {filtered.length > 0 ? <ProductGrid key={`${category}:${q}`} products={filtered} /> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: "All products", q: "" }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
         </div>
       </div>
     </section>

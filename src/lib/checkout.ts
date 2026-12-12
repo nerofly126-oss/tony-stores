@@ -1,7 +1,9 @@
 export type CheckoutItem = { productId: string; quantity: number; variant: string };
 export type CheckoutResult = { status: "not-connected"; message: string } | { status: "ready"; url: string };
 
-export const bankTransferDetails = {
+export type BankAccountDetails = { bankName: string; accountName: string; accountNumber: string };
+
+export const bankTransferDetails: BankAccountDetails & { whatsappNumber: string; deliveryFee: number } = {
   bankName: "OPay",
   accountName: "TONY-Artilugio Stores",
   accountNumber: "8131047483",

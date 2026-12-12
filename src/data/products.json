@@ -1,0 +1,112 @@
+[
+  {
+    "id": "studio-wireless",
+    "name": "Studio Wireless Headphones",
+    "category": "Accessories",
+    "subcategory": "Headsets",
+    "price": 89500,
+    "originalPrice": 110000,
+    "image": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036678/tony-stores/products/tony-stores/products/studio-wireless-catalog.jpg",
+    "tag": "Bestseller",
+    "rating": "4.9",
+    "description": "Your world, on mute. Settle into rich, detailed sound with immersive noise cancellation and comfortable, all-day listening.",
+    "features": [
+      "Active noise cancellation",
+      "Up to 30 hours of listening",
+      "Bluetooth wireless connection",
+      "Soft, adjustable ear cushions"
+    ],
+    "colors": [
+      "Midnight"
+    ],
+    "imagePublicId": "tony-stores/products/tony-stores/products/studio-wireless-catalog",
+    "images": [
+      {
+        "url": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036678/tony-stores/products/tony-stores/products/studio-wireless-catalog.jpg",
+        "publicId": "tony-stores/products/tony-stores/products/studio-wireless-catalog"
+      }
+    ]
+  },
+  {
+    "id": "air-buds",
+    "name": "Air Buds Pro",
+    "category": "Accessories",
+    "subcategory": "Earphones",
+    "price": 45900,
+    "originalPrice": 55000,
+    "image": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036679/tony-stores/products/tony-stores/products/air-buds-catalog.jpg",
+    "tag": "Popular",
+    "rating": "4.8",
+    "description": "Big sound. Small package. Everyday wireless earbuds with a pocket-friendly charging case, clear calls, and effortless listening.",
+    "features": [
+      "Wireless charging case",
+      "Clear voice calls",
+      "Comfortable in-ear fit",
+      "Compact, everyday carry"
+    ],
+    "colors": [
+      "Cloud"
+    ],
+    "imagePublicId": "tony-stores/products/tony-stores/products/air-buds-catalog",
+    "images": [
+      {
+        "url": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036679/tony-stores/products/tony-stores/products/air-buds-catalog.jpg",
+        "publicId": "tony-stores/products/tony-stores/products/air-buds-catalog"
+      }
+    ]
+  },
+  {
+    "id": "minimal-watch",
+    "name": "Minimal Everyday Watch",
+    "category": "Accessories",
+    "subcategory": "Wearables",
+    "price": 32500,
+    "image": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036680/tony-stores/products/tony-stores/products/minimal-watch-catalog.jpg",
+    "tag": "New arrival",
+    "rating": "4.7",
+    "description": "A little less noise on your wrist. A clean analogue watch with a simple dial and comfortable strap, made for your everyday routine.",
+    "features": [
+      "Minimal analogue dial",
+      "Comfortable everyday strap",
+      "Lightweight design",
+      "Adjustable wrist fit"
+    ],
+    "colors": [
+      "Stone"
+    ],
+    "imagePublicId": "tony-stores/products/tony-stores/products/minimal-watch-catalog",
+    "images": [
+      {
+        "url": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036680/tony-stores/products/tony-stores/products/minimal-watch-catalog.jpg",
+        "publicId": "tony-stores/products/tony-stores/products/minimal-watch-catalog"
+      }
+    ]
+  },
+  {
+    "id": "sound-go",
+    "name": "SoundGo Portable Speaker",
+    "category": "Accessories",
+    "subcategory": "Speakers",
+    "price": 38500,
+    "image": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036681/tony-stores/products/tony-stores/products/sound-go-catalog.jpg",
+    "tag": "Staff pick",
+    "rating": "4.8",
+    "description": "Take the good vibes with you. A compact wireless speaker that brings full, room-filling sound to your desk, weekend, or next adventure.",
+    "features": [
+      "Portable wireless audio",
+      "Rechargeable battery",
+      "Compact travel-ready shape",
+      "Easy Bluetooth pairing"
+    ],
+    "colors": [
+      "Midnight"
+    ],
+    "imagePublicId": "tony-stores/products/tony-stores/products/sound-go-catalog",
+    "images": [
+      {
+        "url": "https://res.cloudinary.com/e07wb1mf/image/upload/v1797036681/tony-stores/products/tony-stores/products/sound-go-catalog.jpg",
+        "publicId": "tony-stores/products/tony-stores/products/sound-go-catalog"
+      }
+    ]
+  }
+]

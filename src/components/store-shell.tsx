@@ -1,20 +1,28 @@
-import { Link } from "@tanstack/react-router";
-import { Bell, ShoppingCart, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Bell, Heart, ShoppingCart, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { products } from "@/lib/catalog";
 import { useNotifications } from "@/lib/notifications";
 import { useState } from "react";
+import { useProductCatalog } from "@/lib/product-catalog";
+import { useWishlist } from "@/lib/wishlist";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function StoreShell({ children }: { children: ReactNode }) {
+  const isAdminPage = useRouterState({ select: (state) => state.location.pathname === "/admin" });
+  useProductCatalog();
   const { count } = useCart();
+  const { count: wishlistCount } = useWishlist();
   const { notifications, unreadCount, markAllRead, clearNotifications } = useNotifications();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  if (isAdminPage) return <>{children}</>;
   return <>
     <header className="store-header">
-      <Button asChild variant="link" className="brand"><Link to="/" search={{ category: "All products", q: "" }}><span>TONY STORES</span></Link></Button>
+      <Button asChild variant="link" className="brand"><Link to="/" search={{ category: "All products", q: "" }} aria-label="TONY STORES home"><BrandLogo /></Link></Button>
       <div className="header-actions">
+        <Button asChild variant="ghost" className="header-wishlist"><Link to="/wishlist" aria-label={`Wishlist, ${wishlistCount} saved products`}><Heart size={19} aria-hidden="true" />{wishlistCount > 0 && <span className="wishlist-count">{wishlistCount > 9 ? "9+" : wishlistCount}</span>}</Link></Button>
         <div className="notification-wrap">
           <button className="notification-toggle" type="button" aria-label={`Notifications, ${unreadCount} unread`} aria-expanded={notificationsOpen} aria-controls="notification-panel" onClick={() => setNotificationsOpen((open) => !open)}>
             <Bell size={19} aria-hidden="true" />{unreadCount > 0 && <span className="notification-count">{unreadCount > 9 ? "9+" : unreadCount}</span>}
@@ -45,7 +53,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
       <div className="footer-bottom">
         <div className="footer-links">
           <div><h2>Shop</h2><Link to="/" search={{ category: "Phones", q: "" }} hash="catalog">Phones</Link><Link to="/" search={{ category: "PCs & Laptops", q: "" }} hash="catalog">PCs &amp; Laptops</Link><Link to="/" search={{ category: "Accessories", q: "" }} hash="catalog">Accessories</Link></div>
-          <div><h2>Store</h2><Link to="/cart">Your cart ({count})</Link><Link to="/terms">Terms of sale</Link><Link to="/privacy">Privacy policy</Link></div>
+          <div><h2>Store</h2><Link to="/cart">Your cart ({count})</Link><Link to="/wishlist">Wishlist ({wishlistCount})</Link><Link to="/terms">Terms of sale</Link><Link to="/privacy">Privacy policy</Link></div>
         </div>
         <nav className="footer-social" aria-label="Social media">
           <h2>Follow us</h2>

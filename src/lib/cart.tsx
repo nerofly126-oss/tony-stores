@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getProduct } from "./catalog";
 import type { CheckoutItem } from "./checkout";
+import { useProductCatalog } from "./product-catalog";
 
 export function updateQuantity(items: CheckoutItem[], productId: string, variant: string, quantity: number): CheckoutItem[] {
   if (quantity <= 0) return items.filter((item) => item.productId !== productId || item.variant !== variant);
@@ -32,6 +33,7 @@ function readStoredItems(): CheckoutItem[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  useProductCatalog();
   const [items, setItems] = useState<CheckoutItem[]>([]);
   const [ready, setReady] = useState(false);
 

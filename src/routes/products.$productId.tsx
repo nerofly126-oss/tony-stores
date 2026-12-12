@@ -1,19 +1,32 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Check, ShoppingBag } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, Check, Heart, ShoppingBag } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { ProductCard } from "@/components/product-card";
+import { ProductGrid } from "@/components/product-grid";
 import { ProductPageSkeleton } from "@/components/page-skeletons";
-import { formatPrice, getProduct, products } from "@/lib/catalog";
+import { formatPrice, products } from "@/lib/catalog";
+import { loadProduct } from "@/lib/catalog.functions";
+import { useProductCatalog } from "@/lib/product-catalog";
 import { useCart } from "@/lib/cart";
 import { useNotifications } from "@/lib/notifications";
 import { toast } from "sonner";
+import { useWishlist } from "@/lib/wishlist";
+
+type ProductReview = { id: string; productId: string; productName: string; customerName: string; rating: number; comment: string; status: "pending" | "approved"; createdAt: string };
+const reviewListSchema = z.object({ reviews: z.array(z.object({ id: z.string(), productId: z.string(), productName: z.string(), customerName: z.string(), rating: z.number(), comment: z.string(), status: z.enum(["pending", "approved"]), createdAt: z.string() })) });
+
+async function fetchProductReviews(productId: string) {
+  const response = await fetch(`/api/reviews?productId=${encodeURIComponent(productId)}`);
+  if (!response.ok) throw new Error("Reviews could not be loaded.");
+  return reviewListSchema.parse(await response.json()).reviews;
+}
 
 export const Route = createFileRoute("/products/$productId")({
   pendingMs: 100,
   pendingComponent: ProductPageSkeleton,
-  loader: ({ params }) => {
-    const product = getProduct(params.productId);
+  loader: async ({ params }) => {
+    const product = await loadProduct({ data: { productId: params.productId } });
     if (!product) throw notFound();
     return product;
   },
@@ -36,13 +49,69 @@ export const Route = createFileRoute("/products/$productId")({
 });
 
 function ProductDetail() {
+  useProductCatalog();
   const product = Route.useLoaderData();
   const { add, ready } = useCart();
   const { addNotification } = useNotifications();
+  const { isSaved, ready: wishlistReady, toggle } = useWishlist();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
   const [color, setColor] = useState(product.colors[0] ?? "Default");
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [reviews, setReviews] = useState<ProductReview[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewName, setReviewName] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewWebsite, setReviewWebsite] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewLoadError, setReviewLoadError] = useState(false);
+  const [reviewSuccess, setReviewSuccess] = useState(false);
+  const productImages = product.images?.length ? product.images.map((image) => image.url) : [product.image];
   const relatedProducts = products.filter((item) => item.id !== product.id).slice(0, 3);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchProductReviews(product.id).then((nextReviews) => {
+      if (!cancelled) setReviews(nextReviews);
+    }).catch((error: unknown) => {
+      if (!cancelled) {
+        console.error("Product reviews could not be loaded.", error);
+        setReviewLoadError(true);
+      }
+    }).finally(() => {
+      if (!cancelled) setReviewsLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [product.id]);
+
+  async function submitReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReviewSubmitting(true);
+    setReviewError("");
+    setReviewSuccess(false);
+    try {
+      const response = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ productId: product.id, customerName: reviewName, rating: reviewRating, comment: reviewComment, website: reviewWebsite }),
+      });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const message = typeof result === "object" && result !== null && "error" in result && typeof result.error === "string" ? result.error : "Review could not be submitted.";
+        throw new Error(message);
+      }
+      setReviewName("");
+      setReviewComment("");
+      setReviewSuccess(true);
+      toast.success("Review sent for approval");
+    } catch (error) {
+      setReviewError(error instanceof Error ? error.message : "Review could not be submitted.");
+    } finally {
+      setReviewSubmitting(false);
+    }
+  }
 
   return (
     <main className="content-wrap product-detail-page">
@@ -53,15 +122,16 @@ function ProductDetail() {
       <div className="detail-grid">
         <div className="detail-gallery">
           <div className="detail-image-panel">
-            <img className="detail-image" src={product.image} alt={product.name} />
+            <img className="detail-image" src={productImages[activeImageIndex] ?? product.image} alt={`${product.name}, view ${activeImageIndex + 1}`} />
           </div>
           <div className="detail-thumbnails" aria-label="Product image">
-            <div className="detail-thumbnail is-active"><img src={product.image} alt="" /></div>
+            {productImages.map((image, index) => <button className={`detail-thumbnail ${activeImageIndex === index ? "is-active" : ""}`} key={`${image}-${index}`} type="button" aria-label={`Show product photo ${index + 1}`} aria-pressed={activeImageIndex === index} onClick={() => setActiveImageIndex(index)}><img src={image} alt="" /></button>)}
           </div>
         </div>
         <section className="detail-copy" aria-labelledby="product-title">
           <p className="detail-category">{product.subcategory ?? product.category}</p>
           <h1 className="detail-title" id="product-title">{product.name}</h1>
+          <button type="button" className={`detail-wishlist-button ${isSaved(product.id) ? "is-saved" : ""}`} disabled={!wishlistReady} aria-pressed={isSaved(product.id)} onClick={() => { const saved = isSaved(product.id); toggle(product.id); toast(saved ? "Removed from wishlist" : "Added to wishlist"); }}><Heart size={17} fill={isSaved(product.id) ? "currentColor" : "none"} />{isSaved(product.id) ? "Saved to wishlist" : "Add to wishlist"}</button>
 
           <div className="detail-price-row">
             <strong>{formatPrice(product.price)}</strong>
@@ -123,9 +193,24 @@ function ProductDetail() {
         </div>
       </section>
 
+      <section className="product-reviews" aria-labelledby="product-reviews-title">
+        <div className="product-reviews-heading"><div><h2 id="product-reviews-title">Customer reviews</h2><p>Reviews are checked by the store before they appear.</p></div><span>{reviews.length} {reviews.length === 1 ? "review" : "reviews"}</span></div>
+        {reviewsLoading ? <p className="product-reviews-state">Loading reviews…</p> : reviewLoadError ? <p className="product-reviews-state">Reviews are unavailable right now.</p> : reviews.length === 0 ? <p className="product-reviews-state">No approved reviews yet. Share your experience with this product.</p> : <div className="product-review-list">{reviews.map((review) => <article className="product-review" key={review.id}><div className="product-review-meta"><strong>{review.customerName}</strong><span aria-label={`${review.rating} out of 5 stars`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <small>{review.rating}/5</small></span><time dateTime={review.createdAt}>{new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(review.createdAt))}</time></div><p>{review.comment}</p></article>)}</div>}
+        <form className="product-review-form" onSubmit={submitReview}>
+          <h3>Write a review</h3>
+          <label>Your name<input required minLength={2} maxLength={60} value={reviewName} onChange={(event) => setReviewName(event.target.value)} /></label>
+          <label>Rating<select value={reviewRating} onChange={(event) => setReviewRating(Number(event.target.value))}>{[5, 4, 3, 2, 1].map((rating) => <option key={rating} value={rating}>{rating} out of 5</option>)}</select></label>
+          <label>Your review<textarea required minLength={10} maxLength={1200} rows={4} value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} /></label>
+          <label className="review-honeypot" aria-hidden="true">Website<input tabIndex={-1} autoComplete="off" value={reviewWebsite} onChange={(event) => setReviewWebsite(event.target.value)} /></label>
+          {reviewError && <p className="admin-form-error" role="alert">{reviewError}</p>}
+          {reviewSuccess && <p className="product-review-success" role="status">Thanks—your review is waiting for store approval.</p>}
+          <Button className="review-submit-button" disabled={reviewSubmitting}>{reviewSubmitting ? "Sending review…" : "Submit review"}</Button>
+        </form>
+      </section>
+
       {relatedProducts.length > 0 && <section className="detail-related">
         <div className="detail-related-heading"><h2>Similar products</h2><Link to="/" search={{ category: "All products", q: "" }} hash="catalog">See all</Link></div>
-        <div className="product-grid">{relatedProducts.map((item) => <ProductCard key={item.id} product={item} />)}</div>
+        <ProductGrid key={product.id} products={relatedProducts} />
       </section>}
     </main>
   );
