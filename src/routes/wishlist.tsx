@@ -25,7 +25,7 @@ function WishlistPage() {
   return <main className="content-wrap wishlist-page">
     <Link className="back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link>
     <header className="wishlist-heading">
-      <div><p className="section-eyebrow">YOUR SAVED ITEMS</p><h1>Wishlist</h1><p className="wishlist-intro">Your favorites, gathered in one place.</p></div>
+      <div><h1>Wishlist</h1></div>
       <div className="wishlist-actions">
         <span className="wishlist-item-count">{ready ? `${savedProducts.length} ${savedProducts.length === 1 ? "item" : "items"}` : "Loading saved items…"}</span>
         {ready && savedProducts.length > 0 && <button className="wishlist-clear-button" type="button" onClick={clearWishlist}><Trash2 size={15} />Clear wishlist</button>}
