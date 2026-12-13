@@ -19,7 +19,7 @@ export const Route = createFileRoute("/search")({
       { property: "og:title", content: "TONY STORES" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tonystores.vercel.app/search" },
-      { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },
+      { property: "og:image", content: "https://tonystores.vercel.app/tony-stores-share.png" },
     ],
   }),
   component: SearchPage,

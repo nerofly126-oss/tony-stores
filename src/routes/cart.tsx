@@ -15,11 +15,11 @@ export const Route = createFileRoute("/cart")({
     { title: "TONY STORES" }, { name: "description", content: "Review your gadgets and accessories, adjust quantities, and view your cart total in Nigerian naira at TONY STORES." },
     { property: "og:title", content: "TONY STORES" }, { property: "og:description", content: "Your next everyday essentials, all in one bag." },
     { property: "og:type", content: "website" }, { property: "og:url", content: "https://tonystores.vercel.app/cart" },
-    { property: "og:site_name", content: "TONY STORES" }, { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },
+    { property: "og:site_name", content: "TONY STORES" }, { property: "og:image", content: "https://tonystores.vercel.app/tony-stores-share.png" },
     { property: "og:image:type", content: "image/png" }, { property: "og:image:width", content: "512" },
     { property: "og:image:height", content: "512" },
     { property: "og:image:alt", content: "TONY STORES logo" }, { name: "twitter:card", content: "summary" },
-    { name: "twitter:image", content: "https://tonystores.vercel.app/favicon.png" },
+    { name: "twitter:image", content: "https://tonystores.vercel.app/tony-stores-share.png" },
   ] }),
   component: CartPage,
 });
