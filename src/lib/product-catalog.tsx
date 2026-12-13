@@ -1,27 +1,29 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { loadCatalog } from "./catalog.functions";
-import { products as sampleProducts, replaceProducts, type Product } from "./catalog";
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { replaceProducts, type Product } from "./catalog";
 
-const ProductCatalogContext = createContext<{ products: Product[]; ready: boolean }>({ products: sampleProducts, ready: false });
+type ProductCatalogContextValue = {
+  products: Product[];
+  update: (next: Product[] | ((current: Product[]) => Product[])) => void;
+};
+
+const ProductCatalogContext = createContext<ProductCatalogContextValue>({ products: [], update: () => undefined });
 
 export function ProductCatalogProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState(sampleProducts);
-  const [ready, setReady] = useState(false);
+  const [catalog, setCatalog] = useState<Product[]>([]);
 
-  useEffect(() => {
-    loadCatalog().then((remoteProducts) => {
-      replaceProducts(remoteProducts);
-      setCatalog(remoteProducts);
-    }).catch((error: unknown) => console.error("Product catalog could not be refreshed.", error)).finally(() => setReady(true));
+  const update = useCallback((next: Product[] | ((current: Product[]) => Product[])) => {
+    setCatalog(next);
   }, []);
 
-  return <ProductCatalogContext.Provider value={{ products: catalog, ready }}>{children}</ProductCatalogContext.Provider>;
+  useEffect(() => { replaceProducts(catalog); }, [catalog]);
+
+  return <ProductCatalogContext.Provider value={{ products: catalog, update }}>{children}</ProductCatalogContext.Provider>;
 }
 
 export function useProductCatalog() {
   return useContext(ProductCatalogContext).products;
 }
 
-export function useProductCatalogReady() {
-  return useContext(ProductCatalogContext).ready;
+export function useUpdateProductCatalog() {
+  return useContext(ProductCatalogContext).update;
 }

@@ -1,5 +1,4 @@
 import { neon } from "@neondatabase/serverless";
-import seedProducts from "@/data/products.json";
 import { z } from "zod";
 import type { Product } from "./catalog";
 import { bankTransferDetails, type BankAccountDetails } from "./checkout";
@@ -90,15 +89,6 @@ async function ensureTable() {
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`;
   await sql`ALTER TABLE tony_products ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]'::jsonb`;
-  const countRows = await sql`SELECT COUNT(*)::int AS count FROM tony_products`;
-  const countValue = countRows[0]?.["count"];
-  if (Number(countValue) === 0) {
-    await sql.transaction(seedProducts.map((product) => sql`
-      INSERT INTO tony_products (id, name, category, subcategory, price, original_price, image, tag, rating, description, features, colors)
-      VALUES (${product.id}, ${product.name}, ${product.category}, ${product.subcategory ?? null}, ${product.price}, ${product.originalPrice ?? null}, ${product.image}, ${product.tag}, ${product.rating}, ${product.description}, ${JSON.stringify(product.features)}::jsonb, ${JSON.stringify(product.colors)}::jsonb)
-      ON CONFLICT (id) DO NOTHING
-    `));
-  }
 }
 
 function mapReview(value: unknown): ProductReview {
@@ -247,6 +237,50 @@ export async function getDatabaseProducts() {
     ORDER BY created_at DESC
   `;
   return rows.map(mapRow);
+}
+
+export async function getDatabaseProductsPage({ category, query, page, pageSize }: { category: string; query: string; page: number; pageSize: number }) {
+  await ensureTable();
+  const sql = database();
+  const [group, subcategory] = category.split(": ");
+  const normalizedGroup = category === "All products" ? "" : group ?? "";
+  const normalizedSubcategory = category.includes(": ") ? subcategory ?? "" : null;
+  const searchPattern = `%${query}%`;
+  const offset = (page - 1) * pageSize;
+  const [rows, countRows] = await Promise.all([
+    sql`SELECT id, name, category, subcategory, price, original_price, image, image_public_id, images, tag, rating, description, features, colors
+      FROM tony_products
+      WHERE (${category === "All products"} OR (category = ${normalizedGroup} AND (${normalizedSubcategory === null} OR subcategory = ${normalizedSubcategory})))
+        AND (${query === ""} OR name ILIKE ${searchPattern} OR category ILIKE ${searchPattern} OR COALESCE(subcategory, '') ILIKE ${searchPattern})
+      ORDER BY created_at DESC LIMIT ${pageSize} OFFSET ${offset}`,
+    sql`SELECT COUNT(*)::int AS total FROM tony_products
+      WHERE (${category === "All products"} OR (category = ${normalizedGroup} AND (${normalizedSubcategory === null} OR subcategory = ${normalizedSubcategory})))
+        AND (${query === ""} OR name ILIKE ${searchPattern} OR category ILIKE ${searchPattern} OR COALESCE(subcategory, '') ILIKE ${searchPattern})`,
+  ]);
+  return { products: rows.map(mapRow), total: Number(countRows[0]?.["total"] ?? 0) };
+}
+
+export async function getDatabaseProductsByIds(ids: string[]) {
+  if (ids.length === 0) return [];
+  await ensureTable();
+  const rows = await database()`
+    SELECT id, name, category, subcategory, price, original_price, image, image_public_id, images, tag, rating, description, features, colors
+    FROM tony_products WHERE id = ANY(${ids.slice(0, 500)}::text[])
+  `;
+  const productsById = new Map<string, Product>();
+  for (const row of rows) {
+    const product = mapRow(row);
+    productsById.set(product.id, product);
+  }
+  return ids.flatMap((id) => {
+    const product = productsById.get(id);
+    return product ? [product] : [];
+  });
+}
+
+export async function getDatabaseProduct(id: string) {
+  const result = await getDatabaseProductsByIds([id]);
+  return result[0] ?? null;
 }
 
 export async function saveDatabaseProduct(product: Product) {

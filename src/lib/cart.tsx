@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getProduct } from "./catalog";
 import type { CheckoutItem } from "./checkout";
-import { useProductCatalog } from "./product-catalog";
+import { useUpdateProductCatalog } from "./product-catalog";
+import { loadCatalogProductsByIds } from "./catalog.functions";
 
 export function updateQuantity(items: CheckoutItem[], productId: string, variant: string, quantity: number): CheckoutItem[] {
   if (quantity <= 0) return items.filter((item) => item.productId !== productId || item.variant !== variant);
@@ -24,7 +25,7 @@ function readStoredItems(): CheckoutItem[] {
     return parsed.flatMap((value: unknown) => {
       if (!isRecord(value)) return [];
       const item = value;
-      if (typeof item.productId !== "string" || !getProduct(item.productId) || typeof item.variant !== "string" || !item.variant.trim() || typeof item.quantity !== "number" || !Number.isFinite(item.quantity) || item.quantity < 1) return [];
+      if (typeof item.productId !== "string" || !item.productId.trim() || typeof item.variant !== "string" || !item.variant.trim() || typeof item.quantity !== "number" || !Number.isFinite(item.quantity) || item.quantity < 1) return [];
       return [{ productId: item.productId, variant: item.variant, quantity: Math.floor(item.quantity) }];
     });
   } catch {
@@ -33,14 +34,31 @@ function readStoredItems(): CheckoutItem[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  useProductCatalog();
+  const updateCatalog = useUpdateProductCatalog();
   const [items, setItems] = useState<CheckoutItem[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setItems(readStoredItems());
-    setReady(true);
-  }, []);
+    let cancelled = false;
+    const storedItems = readStoredItems();
+    const ids = [...new Set(storedItems.map((item) => item.productId))];
+    if (ids.length === 0) {
+      setReady(true);
+      return () => { cancelled = true; };
+    }
+    loadCatalogProductsByIds({ data: { ids } }).then((products) => {
+      if (cancelled) return;
+      updateCatalog((current) => [...new Map([...current, ...products].map((product) => [product.id, product])).values()]);
+      const validIds = new Set(products.map((product) => product.id));
+      setItems(storedItems.filter((item) => validIds.has(item.productId)));
+    }).catch((error: unknown) => {
+      if (!cancelled) {
+        console.error("Saved cart products could not be loaded.", error);
+        setItems(storedItems);
+      }
+    }).finally(() => { if (!cancelled) setReady(true); });
+    return () => { cancelled = true; };
+  }, [updateCatalog]);
 
   useEffect(() => {
     if (!ready) return;
@@ -52,7 +70,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, ready]);
 
   function add(productId: string, variant: string, quantity = 1) {
-    if (!ready || !getProduct(productId) || quantity < 1) return;
+    if (!ready || !productId.trim() || quantity < 1) return;
     setItems((current) => {
       const existing = current.find((item) => item.productId === productId && item.variant === variant);
       return existing ? updateQuantity(current, productId, variant, existing.quantity + quantity) : [...current, { productId, variant, quantity }];

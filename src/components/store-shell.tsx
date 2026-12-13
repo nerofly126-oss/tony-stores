@@ -3,7 +3,6 @@ import { Bell, Heart, ShoppingCart, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
-import { products } from "@/lib/catalog";
 import { useNotifications } from "@/lib/notifications";
 import { useState } from "react";
 import { useProductCatalog } from "@/lib/product-catalog";
@@ -13,7 +12,7 @@ import { BrandLogo } from "@/components/brand-logo";
 export function StoreShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAdminPage = pathname === "/admin";
-  useProductCatalog();
+  const products = useProductCatalog();
   const { count } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { notifications, unreadCount, markAllRead, clearNotifications } = useNotifications();

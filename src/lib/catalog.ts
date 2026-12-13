@@ -12,12 +12,12 @@ export let products: Product[] = productData.map((product) => ({ ...product }));
 export function replaceProducts(next: Product[]) { products = next; }
 export function formatPrice(value: number) { return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(value); }
 export function getProduct(id: string) { return products.find((product) => product.id === id); }
-export function filterProducts(category: string, search: string, sort: string) {
+export function filterProducts(category: string, search: string, sort: string, source: Product[] = products) {
   const [selectedGroup, selectedSubcategory] = category.split(": ");
   const categoryMatches = (product: Product) => category === "All products"
     || product.category === category
     || (selectedSubcategory !== undefined && product.category === selectedGroup && product.subcategory === selectedSubcategory);
-  const result = products.filter((product) => categoryMatches(product) && `${product.name} ${product.category} ${product.subcategory ?? ""}`.toLowerCase().includes(search.toLowerCase()));
+  const result = source.filter((product) => categoryMatches(product) && `${product.name} ${product.category} ${product.subcategory ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   if (sort === "price-low") return result.toSorted((a, b) => a.price - b.price);
   if (sort === "price-high") return result.toSorted((a, b) => b.price - a.price);
   return result;

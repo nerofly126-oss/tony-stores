@@ -11,6 +11,10 @@ export function CatalogPageSkeleton() {
   </div>;
 }
 
+export function ProductCardsSkeleton({ count = 6 }: { count?: number }) {
+  return <div className="product-grid" role="status" aria-label="Loading products">{Array.from({ length: count }, (_, index) => <div className="catalog-skeleton-card" key={index}><Skeleton className="loading-skeleton aspect-square w-full rounded-xl" /><Skeleton className="loading-skeleton mt-3 h-4 w-4/5" /><Skeleton className="loading-skeleton mt-2 h-4 w-2/5" /></div>)}</div>;
+}
+
 export function ProductPageSkeleton() {
   return <div className="content-wrap product-detail-page product-skeleton" role="status" aria-label="Loading product">
     <Skeleton className="loading-skeleton mb-5 h-8 w-8 rounded-full" />

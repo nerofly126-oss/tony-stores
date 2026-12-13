@@ -5,9 +5,9 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/product-grid";
 import { ProductPageSkeleton } from "@/components/page-skeletons";
-import { formatPrice, products } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
 import { loadProduct } from "@/lib/catalog.functions";
-import { useProductCatalog } from "@/lib/product-catalog";
+import { useProductCatalog, useUpdateProductCatalog } from "@/lib/product-catalog";
 import { useCart } from "@/lib/cart";
 import { useNotifications } from "@/lib/notifications";
 import { toast } from "sonner";
@@ -49,7 +49,8 @@ export const Route = createFileRoute("/products/$productId")({
 });
 
 function ProductDetail() {
-  useProductCatalog();
+  const catalog = useProductCatalog();
+  const updateCatalog = useUpdateProductCatalog();
   const product = Route.useLoaderData();
   const { add, ready } = useCart();
   const { addNotification } = useNotifications();
@@ -69,7 +70,11 @@ function ProductDetail() {
   const [reviewLoadError, setReviewLoadError] = useState(false);
   const [reviewSuccess, setReviewSuccess] = useState(false);
   const productImages = product.images?.length ? product.images.map((image) => image.url) : [product.image];
-  const relatedProducts = products.filter((item) => item.id !== product.id).slice(0, 3);
+  const relatedProducts = catalog.filter((item) => item.id !== product.id).slice(0, 3);
+
+  useEffect(() => {
+    updateCatalog((current) => [...new Map([...current, product].map((item) => [item.id, item])).values()]);
+  }, [product, updateCatalog]);
 
   useEffect(() => {
     let cancelled = false;

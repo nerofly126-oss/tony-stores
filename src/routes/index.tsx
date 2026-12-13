@@ -4,16 +4,18 @@ import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { ProductGrid } from "@/components/product-grid";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
-import { categoryGroups, filterProducts } from "@/lib/catalog";
-import { loadFeaturedCatalogIds } from "@/lib/catalog.functions";
-import { useProductCatalog, useProductCatalogReady } from "@/lib/product-catalog";
+import { PaginatedProductGrid } from "@/components/paginated-product-grid";
+import { categoryGroups } from "@/lib/catalog";
+import { loadCatalogPage, loadCatalogProductsByIds, loadFeaturedCatalogIds } from "@/lib/catalog.functions";
+import type { Product } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
   pendingMs: 100,
   pendingComponent: CatalogPageSkeleton,
   validateSearch: z.object({ category: z.string().optional(), q: z.string().optional() }),
+  loaderDeps: ({ search }) => ({ category: search.category ?? "All products", query: search.q ?? "" }),
+  loader: async ({ deps }) => loadCatalogPage({ data: { ...deps, page: 1 } }),
   beforeLoad: ({ location }) => {
     const params = new URLSearchParams(location.searchStr);
     if (params.get("category") === "All products" || (params.has("q") && !params.get("q"))) {
@@ -36,30 +38,27 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const catalog = useProductCatalog();
-  const catalogReady = useProductCatalogReady();
+  const catalogPage = Route.useLoaderData();
   const { category: selectedCategory, q: searchQuery } = Route.useSearch();
   const category = selectedCategory ?? "All products";
   const q = searchQuery ?? "";
   const navigate = Route.useNavigate();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [featuredIndex, setFeaturedIndex] = useState(0);
-  const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [featuredIdsReady, setFeaturedIdsReady] = useState(false);
-  const filtered = filterProducts(category, q, "featured");
-  const selectedFeaturedProducts = featuredIds.length > 0 ? catalog.filter((product) => featuredIds.includes(product.id)) : catalog;
-  const carouselProducts = selectedFeaturedProducts.length > 0 ? selectedFeaturedProducts : catalog;
-  const featuredLoaded = catalogReady && featuredIdsReady;
+  const carouselProducts = featuredProducts.length > 0 ? featuredProducts : catalogPage.products;
+  const featuredLoaded = featuredIdsReady;
   const featuredProduct = featuredLoaded ? carouselProducts[featuredIndex % carouselProducts.length] : undefined;
   useEffect(() => {
-    loadFeaturedCatalogIds().then(setFeaturedIds).catch((error: unknown) => console.error("Featured products could not be loaded.", error)).finally(() => setFeaturedIdsReady(true));
+    loadFeaturedCatalogIds().then((ids) => loadCatalogProductsByIds({ data: { ids } })).then(setFeaturedProducts).catch((error: unknown) => console.error("Featured products could not be loaded.", error)).finally(() => setFeaturedIdsReady(true));
   }, []);
   useEffect(() => {
     if (carouselProducts.length < 2) return;
     const interval = window.setInterval(() => setFeaturedIndex((index) => (index + 1) % carouselProducts.length), 6000);
     return () => window.clearInterval(interval);
   }, [carouselProducts.length]);
-  useEffect(() => { setFeaturedIndex(0); }, [featuredIds]);
+  useEffect(() => { setFeaturedIndex(0); }, [featuredProducts]);
   function changeCategory(next: string) { navigate({ search: { category: next === "All products" ? undefined : next, q: q || undefined }, hash: "catalog" }).catch(console.error); }
   return <>
     <section className="featured-wrap" aria-label="Featured products">
@@ -71,11 +70,11 @@ function Index() {
             <div className="featured-dots">{carouselProducts.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
             {carouselProducts.length > 1 && <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + carouselProducts.length) % carouselProducts.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % carouselProducts.length)}><ArrowRight size={16} /></button></div>}
           </div>
-        </> : <div className="featured-loading-skeleton" role="status"><LoaderCircle className="featured-loader" size={34} aria-hidden="true" /><span className="sr-only">Loading featured products</span></div>}
+        </> : !featuredLoaded ? <div className="featured-loading-skeleton" role="status"><LoaderCircle className="featured-loader" size={34} aria-hidden="true" /><span className="sr-only">Loading featured products</span></div> : <div className="featured-empty-state">No featured products yet</div>}
       </div>
     </section>
     <section className="catalog" id="catalog">
-      <div className="catalog-heading"><div><h2>Explore products</h2></div><span className="catalog-count">{filtered.length} products</span></div>
+      <div className="catalog-heading"><div><h2>Explore products</h2></div><span className="catalog-count">{catalogPage.total} products</span></div>
       <div className="catalog-layout">
         <div className="catalog-main">
           <div className="catalog-toolbar">
@@ -92,7 +91,7 @@ function Index() {
               })}</div>}
             </section>)}
           </div>}
-          {filtered.length > 0 ? <ProductGrid key={`${category}:${q}`} products={filtered} /> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: undefined, q: undefined }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
+          {catalogPage.total > 0 ? <PaginatedProductGrid key={`${category}:${q}`} initialPage={catalogPage} category={category} query={q} /> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: undefined, q: undefined }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
         </div>
       </div>
     </section>

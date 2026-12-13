@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
-import { ProductGrid } from "@/components/product-grid";
-import { filterProducts } from "@/lib/catalog";
-import { useProductCatalog } from "@/lib/product-catalog";
+import { PaginatedProductGrid } from "@/components/paginated-product-grid";
+import { loadCatalogPage } from "@/lib/catalog.functions";
 
 const SEARCH_HISTORY_KEY = "tony-stores-search-history";
 const SEARCH_HISTORY_LIMIT = 8;
@@ -24,6 +23,8 @@ export const Route = createFileRoute("/discover")({
   pendingMs: 100,
   pendingComponent: CatalogPageSkeleton,
   validateSearch: z.object({ q: z.string().catch("").default("") }),
+  loaderDeps: ({ search }) => ({ query: search.q.trim() }),
+  loader: async ({ deps }) => loadCatalogPage({ data: { category: "All products", query: deps.query, page: 1 } }),
   head: () => ({
     meta: [
       { title: "TONY STORES" },
@@ -38,13 +39,12 @@ export const Route = createFileRoute("/discover")({
 });
 
 function SearchPage() {
-  const catalog = useProductCatalog();
+  const catalogPage = Route.useLoaderData();
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchHistory, setSearchHistory] = useState<string[]>([]);
   const query = q.trim();
-  const filtered = query ? filterProducts("All products", query, "featured") : catalog;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -87,12 +87,12 @@ function SearchPage() {
       <div className="search-history-heading"><h2>Recent searches</h2><button type="button" onClick={clearSearchHistory}>Clear history</button></div>
       {searchHistory.map((term) => <button key={term} type="button" className="search-suggestion search-history-item" onClick={() => { navigate({ search: { q: term }, replace: false, resetScroll: false }).catch(console.error); inputRef.current?.focus(); }}><span>{term}</span></button>)}
     </div>}
-    {query && filtered.length > 0 && <div className="search-suggestions" role="listbox" aria-label="Matching products">
-      {filtered.slice(0, 5).map((product) => <Link key={product.id} to="/products/$productId" params={{ productId: product.id }} className="search-suggestion" role="option" aria-selected="false" onClick={() => rememberSearch(query)}><span>{product.name}</span></Link>)}
+    {query && catalogPage.products.length > 0 && <div className="search-suggestions" role="listbox" aria-label="Matching products">
+      {catalogPage.products.slice(0, 5).map((product) => <Link key={product.id} to="/products/$productId" params={{ productId: product.id }} className="search-suggestion" role="option" aria-selected="false" onClick={() => rememberSearch(query)}><span>{product.name}</span></Link>)}
     </div>}
     <section className="search-product-results" aria-labelledby="search-product-results-title">
-      <div className="search-page-results-heading"><h2 id="search-product-results-title">{query ? `Products for “${query}”` : "Products to discover"}</h2><span>{filtered.length} {filtered.length === 1 ? "product" : "products"}</span></div>
-      {filtered.length > 0 ? <ProductGrid key={query || "all-products"} products={filtered} /> : <div className="search-page-empty"><h2>No products match “{query}”</h2><p>Try a different product name, brand, or category.</p></div>}
+      <div className="search-page-results-heading"><h2 id="search-product-results-title">{query ? `Products for “${query}”` : "Products to discover"}</h2><span>{catalogPage.total} {catalogPage.total === 1 ? "product" : "products"}</span></div>
+      {catalogPage.total > 0 ? <PaginatedProductGrid key={query || "all-products"} initialPage={catalogPage} category="All products" query={query} /> : <div className="search-page-empty"><h2>{query ? `No products match “${query}”` : "No products available yet"}</h2><p>Try a different product name, brand, or category.</p></div>}
     </section>
   </main>;
 }

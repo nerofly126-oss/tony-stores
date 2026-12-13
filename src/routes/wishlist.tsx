@@ -1,8 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ProductGrid } from "@/components/product-grid";
-import { useProductCatalog, useProductCatalogReady } from "@/lib/product-catalog";
+import { loadCatalogProductsByIds } from "@/lib/catalog.functions";
+import type { Product } from "@/lib/catalog";
+import { useUpdateProductCatalog } from "@/lib/product-catalog";
 import { useWishlist } from "@/lib/wishlist";
 
 export const Route = createFileRoute("/wishlist")({
@@ -11,11 +14,29 @@ export const Route = createFileRoute("/wishlist")({
 });
 
 function WishlistPage() {
-  const products = useProductCatalog();
-  const catalogReady = useProductCatalogReady();
   const { ids, ready: wishlistReady, clear } = useWishlist();
-  const savedProducts = products.filter((product) => ids.includes(product.id));
-  const ready = catalogReady && wishlistReady;
+  const updateCatalog = useUpdateProductCatalog();
+  const [savedProducts, setSavedProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const wishlistIdsKey = ids.join("\u0000");
+
+  useEffect(() => {
+    if (!wishlistReady) return;
+    let cancelled = false;
+    setLoading(true);
+    const productIds = wishlistIdsKey ? wishlistIdsKey.split("\u0000") : [];
+    loadCatalogProductsByIds({ data: { ids: productIds } }).then((loadedProducts) => {
+      if (cancelled) return;
+      setSavedProducts(loadedProducts);
+      updateCatalog((current) => [...new Map([...current, ...loadedProducts].map((product) => [product.id, product])).values()]);
+    }).catch((error: unknown) => {
+      if (!cancelled) console.error("Wishlist products could not be loaded.", error);
+      if (!cancelled) setSavedProducts([]);
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [wishlistIdsKey, wishlistReady, updateCatalog]);
+
+  const ready = wishlistReady && !loading;
 
   function clearWishlist() {
     clear();

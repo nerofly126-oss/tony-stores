@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, CloudUpload, LoaderCircle, LogOut, PackagePlus, Pencil, Search, ShieldCheck, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { categoryGroups, formatPrice, type Product, type ProductImage } from "@/lib/catalog";
-import { useProductCatalog } from "@/lib/product-catalog";
+import { useProductCatalog, useUpdateProductCatalog } from "@/lib/product-catalog";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { BrandLogo } from "@/components/brand-logo";
@@ -117,6 +117,7 @@ async function uploadToCloudinary(file: File, productId: string) {
 
 function AdminPage() {
   useProductCatalog();
+  const updateProductCatalog = useUpdateProductCatalog();
   const [configured, setConfigured] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -267,7 +268,9 @@ function AdminPage() {
       const response = await fetch("/api/admin/products", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(savedProduct) });
       const result = await readJson(response);
       if (!response.ok) throw new Error(responseError(result, "Product could not be saved."));
-      setProducts(await loadProducts());
+      const loadedProducts = await loadProducts();
+      setProducts(loadedProducts);
+      updateProductCatalog(loadedProducts);
       setEditing(null);
       setAdding(false);
       toast.success(`${product.name} saved`);
@@ -289,6 +292,7 @@ function AdminPage() {
       if (!response.ok) throw new Error(responseError(result, "Product could not be removed."));
       setProducts((current) => current.filter((item) => item.id !== product.id));
       setFeaturedIds((current) => current.filter((id) => id !== product.id));
+      updateProductCatalog((current) => current.filter((item) => item.id !== product.id));
       setDeleteConfirmation(null);
       toast.success(`${product.name} removed`);
     } catch (removeError) {
