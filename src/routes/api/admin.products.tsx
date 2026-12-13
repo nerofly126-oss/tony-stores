@@ -67,7 +67,10 @@ export const Route = createFileRoute("/api/admin/products")({
           return Response.json({ error: "Product details could not be read." }, { status: 400 });
         }
         const parsed = productSchema.safeParse(body);
-        if (!parsed.success) return Response.json({ error: "Check the product details and try again." }, { status: 400 });
+        if (!parsed.success) {
+          const details = parsed.error.issues.map((issue) => `${issue.path.join(".") || "Product"}: ${issue.message}`).join(" ");
+          return Response.json({ error: `Check the product details and try again. ${details}` }, { status: 400 });
+        }
         try {
           const existing = (await getDatabaseProducts()).find((item) => item.id === parsed.data.id);
           await saveDatabaseProduct(parsed.data);

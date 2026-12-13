@@ -110,7 +110,7 @@ async function uploadToCloudinary(file: File, productId: string) {
   const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(signatureData.cloudName)}/image/upload`, { method: "POST", body: form });
   const result = await readJson(response);
   if (!response.ok || typeof result !== "object" || result === null || !("secure_url" in result) || typeof result.secure_url !== "string" || !("public_id" in result) || typeof result.public_id !== "string") throw new Error("Cloudinary could not upload the product image.");
-  return { image: result.secure_url, imagePublicId: result.public_id };
+  return { url: result.secure_url, publicId: result.public_id };
 }
 
 function AdminPage() {
