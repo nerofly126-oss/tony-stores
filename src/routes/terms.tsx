@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Sale | TONY STORES" },
+      { title: "TONY STORES" },
       { name: "description", content: "Terms for ordering from TONY STORES." },
     ],
   }),

@@ -47,9 +47,9 @@ export const Route = createFileRoute("/checkout")({
   pendingComponent: CartPageSkeleton,
   head: () => ({
     meta: [
-      { title: "Bank Transfer Checkout | TONY STORES" },
+      { title: "TONY STORES" },
       { name: "description", content: "Complete your TONY STORES order by bank transfer and send your order invoice for manual verification." },
-      { property: "og:title", content: "Bank Transfer Checkout | TONY STORES" },
+      { property: "og:title", content: "TONY STORES" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tonystores.vercel.app/checkout" },
       { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },

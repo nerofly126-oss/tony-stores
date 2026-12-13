@@ -35,7 +35,7 @@ const productResponseSchema = z.object({
 }));
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Store Admin | TONY STORES" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "TONY STORES" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: AdminPage,
 });
 

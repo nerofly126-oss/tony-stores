@@ -83,9 +83,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "TONY STORES | Gadgets & Accessories" },
+      { title: "TONY STORES" },
       { name: "description", content: "Discover everyday gadgets and accessories at TONY STORES." },
-      { property: "og:title", content: "TONY STORES | Gadgets & Accessories" },
+      { property: "og:title", content: "TONY STORES" },
       { property: "og:description", content: "Discover everyday gadgets and accessories at TONY STORES." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

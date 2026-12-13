@@ -6,7 +6,7 @@ import { useProductCatalog, useProductCatalogReady } from "@/lib/product-catalog
 import { useWishlist } from "@/lib/wishlist";
 
 export const Route = createFileRoute("/wishlist")({
-  head: () => ({ meta: [{ title: "Wishlist | TONY STORES" }, { name: "description", content: "Your saved TONY STORES products." }] }),
+  head: () => ({ meta: [{ title: "TONY STORES" }, { name: "description", content: "Your saved TONY STORES products." }] }),
   component: WishlistPage,
 });
 

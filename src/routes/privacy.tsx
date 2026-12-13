@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy | TONY STORES" },
+      { title: "TONY STORES" },
       { name: "description", content: "How TONY STORES uses information when you browse or place an order." },
     ],
   }),

@@ -32,9 +32,9 @@ export const Route = createFileRoute("/products/$productId")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: `${loaderData?.name ?? "Product unavailable"} | TONY STORES` },
+      { title: "TONY STORES" },
       { name: "description", content: loaderData?.description ?? "Explore gadgets and accessories at TONY STORES." },
-      { property: "og:title", content: `${loaderData?.name ?? "Product unavailable"} | TONY STORES` },
+      { property: "og:title", content: "TONY STORES" },
       { property: "og:description", content: loaderData?.description ?? "Explore gadgets and accessories at TONY STORES." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `https://tonystores.vercel.app/products/${loaderData?.id ?? ""}` },

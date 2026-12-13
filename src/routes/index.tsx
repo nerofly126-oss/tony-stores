@@ -15,9 +15,9 @@ export const Route = createFileRoute("/")({
   pendingComponent: CatalogPageSkeleton,
   validateSearch: z.object({ category: z.string().catch("All products").default("All products"), q: z.string().catch("").default("") }),
   head: () => ({ meta: [
-    { title: "TONY STORES | Everyday Gadgets & Accessories" },
+    { title: "TONY STORES" },
     { name: "description", content: "Find your next everyday essential at TONY STORES. Explore headphones, earbuds, wearables and accessories, priced in Nigerian naira." },
-    { property: "og:title", content: "TONY STORES | Everyday Gadgets & Accessories" },
+    { property: "og:title", content: "TONY STORES" },
     { property: "og:description", content: "Explore headphones, earbuds, wearables and accessories at TONY STORES." },
     { property: "og:type", content: "website" }, { property: "og:url", content: "https://tonystores.vercel.app/" },
     { property: "og:site_name", content: "TONY STORES" }, { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },

@@ -14,9 +14,9 @@ export const Route = createFileRoute("/search")({
   validateSearch: z.object({ q: z.string().catch("").default("") }),
   head: () => ({
     meta: [
-      { title: "Search Products | TONY STORES" },
+      { title: "TONY STORES" },
       { name: "description", content: "Search the TONY STORES collection of gadgets and accessories." },
-      { property: "og:title", content: "Search Products | TONY STORES" },
+      { property: "og:title", content: "TONY STORES" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tonystores.vercel.app/search" },
       { property: "og:image", content: "https://tonystores.vercel.app/favicon.png" },
