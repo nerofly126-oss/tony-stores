@@ -1203,8 +1203,10 @@
   .footer-pick { font-size: 7px; }
   .footer-pick img { width: 27px; height: 26px; }
   .footer-wordmark { margin: 20px auto 17px; font-size: clamp(30px, 8vw, 58px); }
-  .footer-bottom { grid-template-columns: 1fr; gap: 23px; padding: 15px 0; }
-  .footer-links { justify-content: space-between; gap: 20px; }
+  .footer-bottom { grid-template-columns: 1fr; gap: 18px; padding: 14px 0; }
+  .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+  .footer-links > div:last-child { grid-column: 1 / -1; }
+  .footer-address { max-width: none; }
   .footer-social h2 { text-align: left; }
   .footer-newsletter { max-width: none; }
   .footer-legal { flex-direction: column; gap: 5px; }
@@ -1547,6 +1549,8 @@
 .admin-login-brand { display: flex; align-items: center; justify-content: center; gap: 11px; margin-bottom: 4px; }
 .admin-login-brand > span { color: #666; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
 @media (max-width: 700px) {
+  .brand-logo { gap: 6px; }
+  .brand-logo-nav-symbol { width: 20px; height: 20px; }
 }
 
 /* Use the supplied TonyStores wordmark on each header background. */
