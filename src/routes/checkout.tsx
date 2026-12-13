@@ -326,7 +326,7 @@ function CheckoutPage() {
 
   if (showInvoiceActions && invoiceFile) {
     return <main className="content-wrap checkout-page transfer-checkout-page">
-      <div className="checkout-topline"><Link className="back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>Order prepared</span></div>
+      <div className="checkout-topline"><Link className="back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: undefined, q: undefined }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>Order prepared</span></div>
       <section className="invoice-ready-panel">
         <span className="invoice-ready-check"><Share2 size={22} /></span>
         <h1>Send order to WhatsApp</h1>

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/privacy")({
 function PrivacyPage() {
   return (
     <main className="policy-page">
-      <Link className="back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link>
+      <Link className="back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: undefined, q: undefined }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link>
       <p className="policy-eyebrow">TONY STORES</p>
       <h1>Privacy policy</h1>
       <p className="policy-updated">Last updated: December 12, 2026</p>

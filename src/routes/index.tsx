@@ -1,19 +1,25 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ListFilter, Search, X } from "lucide-react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/product-grid";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
-import { categoryGroups, filterProducts, products } from "@/lib/catalog";
+import { categoryGroups, filterProducts } from "@/lib/catalog";
 import { loadFeaturedCatalogIds } from "@/lib/catalog.functions";
-import { useProductCatalog } from "@/lib/product-catalog";
+import { useProductCatalog, useProductCatalogReady } from "@/lib/product-catalog";
 
 export const Route = createFileRoute("/")({
   pendingMs: 100,
   pendingComponent: CatalogPageSkeleton,
-  validateSearch: z.object({ category: z.string().catch("All products").default("All products"), q: z.string().catch("").default("") }),
+  validateSearch: z.object({ category: z.string().optional(), q: z.string().optional() }),
+  beforeLoad: ({ location }) => {
+    const params = new URLSearchParams(location.searchStr);
+    if (params.get("category") === "All products" || (params.has("q") && !params.get("q"))) {
+      throw redirect({ to: "/", search: { category: undefined, q: undefined }, replace: true });
+    }
+  },
   head: () => ({ meta: [
     { title: "TONY STORES" },
     { name: "description", content: "Shop phones, PCs, headphones, wearables and everyday tech accessories at TONY STORES, priced in Nigerian naira." },
@@ -31,17 +37,22 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const catalog = useProductCatalog();
-  const { category, q } = Route.useSearch();
+  const catalogReady = useProductCatalogReady();
+  const { category: selectedCategory, q: searchQuery } = Route.useSearch();
+  const category = selectedCategory ?? "All products";
+  const q = searchQuery ?? "";
   const navigate = Route.useNavigate();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [featuredIds, setFeaturedIds] = useState<string[]>([]);
+  const [featuredIdsReady, setFeaturedIdsReady] = useState(false);
   const filtered = filterProducts(category, q, "featured");
   const selectedFeaturedProducts = featuredIds.length > 0 ? catalog.filter((product) => featuredIds.includes(product.id)) : catalog;
   const carouselProducts = selectedFeaturedProducts.length > 0 ? selectedFeaturedProducts : catalog;
-  const featuredProduct = carouselProducts[featuredIndex % carouselProducts.length] ?? products[0];
+  const featuredLoaded = catalogReady && featuredIdsReady;
+  const featuredProduct = featuredLoaded ? carouselProducts[featuredIndex % carouselProducts.length] : undefined;
   useEffect(() => {
-    loadFeaturedCatalogIds().then(setFeaturedIds).catch((error: unknown) => console.error("Featured products could not be loaded.", error));
+    loadFeaturedCatalogIds().then(setFeaturedIds).catch((error: unknown) => console.error("Featured products could not be loaded.", error)).finally(() => setFeaturedIdsReady(true));
   }, []);
   useEffect(() => {
     if (carouselProducts.length < 2) return;
@@ -49,16 +60,18 @@ function Index() {
     return () => window.clearInterval(interval);
   }, [carouselProducts.length]);
   useEffect(() => { setFeaturedIndex(0); }, [featuredIds]);
-  function changeCategory(next: string) { navigate({ search: { category: next, q }, hash: "catalog" }).catch(console.error); }
+  function changeCategory(next: string) { navigate({ search: { category: next === "All products" ? undefined : next, q: q || undefined }, hash: "catalog" }).catch(console.error); }
   return <>
     <section className="featured-wrap" aria-label="Featured products">
       <div className="featured-card" role="region" aria-roledescription="carousel" aria-label="Featured products">
-        <img key={featuredProduct.id} src={featuredProduct.image} alt={featuredProduct.name} className="featured-image" fetchPriority="high" />
-        <div className="featured-copy" aria-live="polite"><span>{featuredProduct.originalPrice && featuredProduct.originalPrice > featuredProduct.price ? "On sale" : featuredProduct.tag || "Featured"}</span><h1>{featuredProduct.name}</h1><Link to="/products/$productId" params={{ productId: featuredProduct.id }} className="featured-link">View product</Link></div>
-        <div className="featured-controls" aria-label="Featured product controls">
-          <div className="featured-dots">{carouselProducts.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
-          {carouselProducts.length > 1 && <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + carouselProducts.length) % carouselProducts.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % carouselProducts.length)}><ArrowRight size={16} /></button></div>}
-        </div>
+        {featuredProduct ? <>
+          <img key={featuredProduct.id} src={featuredProduct.image} alt={featuredProduct.name} className="featured-image" fetchPriority="high" />
+          <div className="featured-copy" aria-live="polite"><span>{featuredProduct.originalPrice && featuredProduct.originalPrice > featuredProduct.price ? "On sale" : featuredProduct.tag || "Featured"}</span><h1>{featuredProduct.name}</h1><Link to="/products/$productId" params={{ productId: featuredProduct.id }} className="featured-link">View product</Link></div>
+          <div className="featured-controls" aria-label="Featured product controls">
+            <div className="featured-dots">{carouselProducts.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
+            {carouselProducts.length > 1 && <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + carouselProducts.length) % carouselProducts.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % carouselProducts.length)}><ArrowRight size={16} /></button></div>}
+          </div>
+        </> : <div className="featured-loading-skeleton" role="status"><LoaderCircle className="featured-loader" size={34} aria-hidden="true" /><span className="sr-only">Loading featured products</span></div>}
       </div>
     </section>
     <section className="catalog" id="catalog">
@@ -66,7 +79,7 @@ function Index() {
       <div className="catalog-layout">
         <div className="catalog-main">
           <div className="catalog-toolbar">
-            <Link to="/search" search={{ q }} aria-label={q ? `Search products: ${q}` : "Search products"} className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><span className="catalog-search-placeholder">{q || "Search products"}</span></Link>
+            <Link to="/discover" search={{ q: q || undefined }} aria-label={q ? `Discover products: ${q}` : "Discover products"} className="catalog-search-wrap"><Search size={18} aria-hidden="true" /><span className="catalog-search-placeholder">{q || "Discover products"}</span></Link>
             <Button variant="outline" className="filter-toggle" aria-expanded={filtersOpen} aria-controls="category-filter-menu" onClick={() => setFiltersOpen(!filtersOpen)}>{filtersOpen ? <X size={17} /> : <ListFilter size={17} />}<span>Filter</span></Button>
           </div>
           {filtersOpen && <div className="category-filter-menu" id="category-filter-menu" aria-label="Filter by category">
@@ -79,7 +92,7 @@ function Index() {
               })}</div>}
             </section>)}
           </div>}
-          {filtered.length > 0 ? <ProductGrid key={`${category}:${q}`} products={filtered} /> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: "All products", q: "" }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
+          {filtered.length > 0 ? <ProductGrid key={`${category}:${q}`} products={filtered} /> : <div className="py-20 text-center"><h3 className="text-lg font-semibold">No products found</h3><p className="mt-2 text-sm text-muted-foreground">Try another search or explore the full collection.</p><Button variant="outline" className="mt-5" onClick={() => navigate({ search: { category: undefined, q: undefined }, resetScroll: false }).catch(console.error)}>View all products</Button></div>}
         </div>
       </div>
     </section>

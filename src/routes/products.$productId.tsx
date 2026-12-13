@@ -33,9 +33,9 @@ export const Route = createFileRoute("/products/$productId")({
   head: ({ loaderData }) => ({
     meta: [
       { title: "TONY STORES" },
-      { name: "description", content: loaderData?.description ?? "Shop phones, PCs, gadgets and accessories at TONY STORES." },
+      { name: "description", content: "Shop phones, PCs, gadgets and everyday tech accessories at TONY STORES." },
       { property: "og:title", content: "TONY STORES" },
-      { property: "og:description", content: loaderData?.description ?? "Shop phones, PCs, gadgets and accessories at TONY STORES." },
+      { property: "og:description", content: "Shop phones, PCs, gadgets and everyday tech accessories at TONY STORES." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `https://tonystores.vercel.app/products/${loaderData?.id ?? ""}` },
       { property: "og:site_name", content: "TONY STORES" }, { property: "og:image", content: "https://tonystores.vercel.app/tony-stores-share-square.png" },
@@ -115,7 +115,7 @@ function ProductDetail() {
 
   return (
     <main className="content-wrap product-detail-page">
-      <Link className="back-link detail-back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: "All products", q: "" }} hash="catalog">
+      <Link className="back-link detail-back-link" aria-label="Back to products" title="Back to products" to="/" search={{ category: undefined, q: undefined }} hash="catalog">
         <span className="back-link-arrow"><ArrowLeft size={15} /></span>
       </Link>
 
@@ -209,7 +209,7 @@ function ProductDetail() {
       </section>
 
       {relatedProducts.length > 0 && <section className="detail-related">
-        <div className="detail-related-heading"><h2>Similar products</h2><Link to="/" search={{ category: "All products", q: "" }} hash="catalog">See all</Link></div>
+        <div className="detail-related-heading"><h2>Similar products</h2><Link to="/" search={{ category: undefined, q: undefined }} hash="catalog">See all</Link></div>
         <ProductGrid key={product.id} products={relatedProducts} />
       </section>}
     </main>

@@ -29,9 +29,9 @@ function CartPage() {
   const deliveryFee = bankTransferDetails.deliveryFee;
   if (!ready) return <CartPageSkeleton />;
   return <main className="content-wrap checkout-page">
-    <div className="checkout-topline"><Link className="back-link" aria-label="Continue shopping" title="Continue shopping" to="/" search={{ category: "All products", q: "" }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>{count} {count === 1 ? "item" : "items"}</span></div>
+    <div className="checkout-topline"><Link className="back-link" aria-label="Continue shopping" title="Continue shopping" to="/" search={{ category: undefined, q: undefined }} hash="catalog"><span className="back-link-arrow"><ArrowLeft size={15} /></span></Link><span>{count} {count === 1 ? "item" : "items"}</span></div>
     <h1 className="checkout-title">Shopping cart</h1>
-    {items.length === 0 ? <div className="checkout-empty"><h2>Your cart is empty</h2><p>Find your next everyday essential.</p><Button asChild className="mt-5"><Link to="/" search={{ category: "All products", q: "" }} hash="catalog">Explore products</Link></Button></div> : <>
+    {items.length === 0 ? <div className="checkout-empty"><h2>Your cart is empty</h2><p>Find your next everyday essential.</p><Button asChild className="mt-5"><Link to="/" search={{ category: undefined, q: undefined }} hash="catalog">Explore products</Link></Button></div> : <>
       <div className="checkout-columns"><span>Product</span><span>Quantity</span><span>Total</span><span>Action</span></div>
       <div className="cart-layout">
         <section className="checkout-items" aria-label="Cart items">{items.map((item) => {

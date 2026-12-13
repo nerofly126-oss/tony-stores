@@ -16,28 +16,21 @@ import { Toaster } from "@/components/ui/sonner";
 import { NotificationsProvider } from "@/lib/notifications";
 import { ProductCatalogProvider } from "@/lib/product-catalog";
 import { WishlistProvider } from "@/lib/wishlist";
+import { BrandLogo } from "@/components/brand-logo";
 
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
+    <main className="not-found-page">
+      <div className="not-found-content">
+        <Link to="/" className="not-found-brand" aria-label="TONY STORES home"><BrandLogo /></Link>
+        <p className="not-found-code">404</p>
+        <h1>Page not found</h1>
+        <p className="not-found-copy">We couldn’t find that page. It may have moved or the address may be incorrect.</p>
+        <Link to="/" className="not-found-home">Back to the store</Link>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -45,33 +38,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <main className="not-found-page">
+      <section className="not-found-content">
+        <Link to="/" className="not-found-brand" aria-label="TONY STORES home"><BrandLogo /></Link>
+        <p className="not-found-code" aria-hidden="true">!</p>
+        <h1>This page couldn’t load</h1>
+        <p className="not-found-copy">Something went wrong while opening this page. Try again or return to the store.</p>
+        <div className="not-found-actions">
           <Button
             onClick={() => {
               router.invalidate().catch(console.error);
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="not-found-home"
           >
             Try again
           </Button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+          <Link to="/" className="not-found-home not-found-home-secondary">Back to the store</Link>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 
@@ -97,6 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/tony-stores-symbol.svg", type: "image/svg+xml" },
+      { rel: "shortcut icon", href: "/tony-stores-symbol.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

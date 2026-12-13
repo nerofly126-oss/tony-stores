@@ -11,16 +11,17 @@ import { useWishlist } from "@/lib/wishlist";
 import { BrandLogo } from "@/components/brand-logo";
 
 export function StoreShell({ children }: { children: ReactNode }) {
-  const isAdminPage = useRouterState({ select: (state) => state.location.pathname === "/admin" });
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdminPage = pathname === "/admin";
   useProductCatalog();
   const { count } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { notifications, unreadCount, markAllRead, clearNotifications } = useNotifications();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  if (isAdminPage) return <>{children}</>;
+  if (isAdminPage) return <div key={pathname} className="route-content-enter">{children}</div>;
   return <>
     <header className="store-header">
-      <Button asChild variant="link" className="brand"><Link to="/" search={{ category: "All products", q: "" }} aria-label="TONY STORES home"><BrandLogo /></Link></Button>
+      <Button asChild variant="link" className="brand"><Link to="/" search={{ category: undefined, q: undefined }} aria-label="TONY STORES home"><BrandLogo /></Link></Button>
       <div className="header-actions">
         <Button asChild variant="ghost" className="header-wishlist"><Link to="/wishlist" aria-label={`Wishlist, ${wishlistCount} saved products`}><Heart size={19} aria-hidden="true" />{wishlistCount > 0 && <span className="wishlist-count">{wishlistCount > 9 ? "9+" : wishlistCount}</span>}</Link></Button>
         <div className="notification-wrap">
@@ -40,7 +41,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
         </Button>
       </div>
     </header>
-    <main>{children}</main>
+    <main key={pathname} className="route-content-enter">{children}</main>
     <footer className="store-footer">
       <div className="footer-picks" aria-label="Featured products">
         <span className="footer-picks-label">EVERYDAY TECH, SELECTED</span>
@@ -49,7 +50,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
           <span>Explore {product.category}</span>
         </Link>)}
       </div>
-      <Link to="/" search={{ category: "All products", q: "" }} className="footer-wordmark" aria-label="TONY STORES home"><img className="footer-wordmark-symbol" src="/tony-stores-symbol.svg" alt="" /><span>TONY STORES</span></Link>
+      <Link to="/" search={{ category: undefined, q: undefined }} className="footer-wordmark" aria-label="TONY STORES home"><img className="footer-wordmark-symbol" src="/tony-stores-symbol.svg" alt="" /><span>TONY STORES</span></Link>
       <div className="footer-bottom">
         <div className="footer-links">
           <div><h2>Shop</h2><Link to="/" search={{ category: "Phones", q: "" }} hash="catalog">Phones</Link><Link to="/" search={{ category: "PCs & Laptops", q: "" }} hash="catalog">PCs &amp; Laptops</Link><Link to="/" search={{ category: "Accessories", q: "" }} hash="catalog">Accessories</Link></div>
