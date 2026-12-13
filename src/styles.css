@@ -1694,6 +1694,18 @@
 .search-suggestions { overflow: hidden; width: min(100%, 430px); margin-top: 8px; border: 1px solid rgb(215 215 215 / 78%); border-radius: 0; background: rgb(255 255 255 / 74%); box-shadow: 0 8px 18px rgb(0 0 0 / 8%); -webkit-backdrop-filter: blur(12px) saturate(135%); backdrop-filter: blur(12px) saturate(135%); }
 .search-suggestions .search-suggestion { min-height: 38px; padding: 8px 12px; color: #242424; font-size: 13px; }
 .search-suggestions .search-suggestion:hover, .search-suggestions .search-suggestion:focus-visible { background: rgb(240 240 240 / 70%); }
+.admin-delete-dialog { width: min(100% - 32px, 430px); gap: 20px; padding: 25px; border: 1px solid #e7e7e7; border-radius: 15px; background: #fff; color: #171717; box-shadow: 0 24px 80px #0003; }
+.admin-delete-dialog-header { gap: 9px; text-align: left; }
+.admin-delete-icon { display: grid; width: 42px; height: 42px; place-items: center; margin-bottom: 3px; border-radius: 50%; background: #fff0f0; color: #c62828; }
+.admin-delete-title { color: #171717; font-size: 18px; font-weight: 650; letter-spacing: -.02em; }
+.admin-delete-description { color: #686868; font-size: 13px; line-height: 1.55; }
+.admin-delete-dialog-actions { gap: 9px; }
+.admin-delete-dialog-actions > button { min-height: 40px; margin: 0; border-radius: 7px; font-size: 12px; font-weight: 600; }
+.admin-delete-cancel { border-color: #1851d8; background: #fff; color: #1851d8; }
+.admin-delete-cancel:hover { background: #eff4ff; color: #123da5; }
+.admin-delete-confirm { background: #c62828; color: #fff; }
+.admin-delete-confirm:hover { background: #a91f1f; color: #fff; }
+.admin-delete-confirm:disabled, .admin-delete-cancel:disabled { cursor: wait; opacity: .7; }
 .not-found-page { display: grid; min-height: 65vh; place-items: center; padding: 56px 20px; background: #fff; }
 .not-found-content { width: min(100%, 460px); text-align: center; }
 .not-found-brand { display: inline-flex; margin-bottom: 36px; color: #171717; text-decoration: none; }

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { categoryGroups, formatPrice, type Product, type ProductImage } from "@/lib/catalog";
 import { useProductCatalog } from "@/lib/product-catalog";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { BrandLogo } from "@/components/brand-logo";
 import type { BankAccountDetails } from "@/lib/checkout";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import { z } from "zod";
 type UploadSignature = { cloudName: string; apiKey: string; timestamp: string; folder: string; publicId: string; signature: string };
 type ProductDraft = { id: string; name: string; category: string; subcategory: string; price: string; originalPrice: string; tag: string; rating: string; description: string; features: string; colors: string };
 type AdminReview = { id: string; productId: string; productName: string; customerName: string; rating: number; comment: string; status: "pending" | "approved"; createdAt: string };
+type DeleteConfirmation = { kind: "product"; product: Product } | { kind: "review"; review: AdminReview };
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -133,6 +135,7 @@ function AdminPage() {
   const [savingBankDetails, setSavingBankDetails] = useState(false);
   const [savingFeatured, setSavingFeatured] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState<DeleteConfirmation | null>(null);
   const [activeSection, setActiveSection] = useState<"products" | "checkout" | "reviews" | "featured">("products");
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState("");
@@ -235,7 +238,6 @@ function AdminPage() {
   }
 
   async function moderateReview(review: AdminReview, action: "approve" | "hide" | "delete") {
-    if (action === "delete" && !window.confirm("Permanently remove this review?")) return;
     setUpdatingReviewId(review.id);
     try {
       const response = action === "delete"
@@ -244,6 +246,7 @@ function AdminPage() {
       const result = await readJson(response);
       if (!response.ok) throw new Error(responseError(result, "Review could not be updated."));
       setReviews((current) => action === "delete" ? current.filter((item) => item.id !== review.id) : current.map((item) => item.id === review.id ? { ...item, status: action === "approve" ? "approved" : "pending" } : item));
+      if (action === "delete") setDeleteConfirmation(null);
       toast.success(action === "delete" ? "Review removed" : action === "approve" ? "Review approved" : "Review hidden");
     } catch (moderationError) {
       const message = moderationError instanceof Error ? moderationError.message : "Review could not be updated.";
@@ -278,7 +281,6 @@ function AdminPage() {
   }
 
   async function removeProduct(product: Product) {
-    if (!window.confirm(`Remove “${product.name}” from the store?`)) return;
     setRemovingId(product.id);
     setError("");
     try {
@@ -287,6 +289,7 @@ function AdminPage() {
       if (!response.ok) throw new Error(responseError(result, "Product could not be removed."));
       setProducts((current) => current.filter((item) => item.id !== product.id));
       setFeaturedIds((current) => current.filter((id) => id !== product.id));
+      setDeleteConfirmation(null);
       toast.success(`${product.name} removed`);
     } catch (removeError) {
       const message = removeError instanceof Error ? removeError.message : "Product could not be removed.";
@@ -296,6 +299,19 @@ function AdminPage() {
       setRemovingId(null);
     }
   }
+
+  function confirmDelete() {
+    if (!deleteConfirmation) return;
+    if (deleteConfirmation.kind === "product") {
+      void removeProduct(deleteConfirmation.product);
+      return;
+    }
+    void moderateReview(deleteConfirmation.review, "delete");
+  }
+
+  const deleteInProgress = deleteConfirmation?.kind === "product"
+    ? removingId === deleteConfirmation.product.id
+    : deleteConfirmation?.kind === "review" && updatingReviewId === deleteConfirmation.review.id;
 
   if (checkingSession) return <main className="admin-state"><LoaderCircle className="admin-spinner" size={24} /><span>Checking secure sign-in…</span></main>;
   if (!configured) return <main className="admin-state"><ShieldCheck size={30} /><h1>Admin setup needed</h1><p>Add the database, Cloudinary, and admin environment variables in your project settings before using this page.</p><a href="/">Return to store</a></main>;
@@ -320,7 +336,7 @@ function AdminPage() {
     <div className="admin-layout">
       <div className="admin-section-content">
         {activeSection === "products" ? <section className="admin-products-panel"><div className="admin-products-heading"><h2>Products</h2><label className="admin-search"><Search size={17} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search products" aria-label="Search products" /></label></div>
-          {loadingProducts ? <div className="admin-list-state"><LoaderCircle size={21} className="admin-spinner" />Loading products…</div> : filteredProducts.length === 0 ? <div className="admin-list-state">{search ? "No matching products." : "Your catalog is empty. Add a product to get started."}</div> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Product</th><th>Price</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filteredProducts.map((product) => <tr key={product.id}><td data-label="Product"><div className="admin-product-cell"><img src={product.image} alt="" /><span><strong>{product.name}</strong><small>{product.id}</small></span></div></td><td data-label="Price">{formatPrice(product.price)}</td><td data-label="Actions"><div className="admin-row-actions"><Button type="button" variant="ghost" size="icon" aria-label={`Edit ${product.name}`} onClick={() => { setEditing(product); setAdding(false); setError(""); }}><Pencil size={16} /></Button><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${product.name}`} disabled={removingId === product.id} onClick={() => removeProduct(product)}>{removingId === product.id ? <LoaderCircle size={16} className="admin-spinner" /> : <Trash2 size={16} />}</Button></div></td></tr>)}</tbody></table></div>}
+          {loadingProducts ? <div className="admin-list-state"><LoaderCircle size={21} className="admin-spinner" />Loading products…</div> : filteredProducts.length === 0 ? <div className="admin-list-state">{search ? "No matching products." : "Your catalog is empty. Add a product to get started."}</div> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Product</th><th>Price</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{filteredProducts.map((product) => <tr key={product.id}><td data-label="Product"><div className="admin-product-cell"><img src={product.image} alt="" /><span><strong>{product.name}</strong><small>{product.id}</small></span></div></td><td data-label="Price">{formatPrice(product.price)}</td><td data-label="Actions"><div className="admin-row-actions"><Button type="button" variant="ghost" size="icon" aria-label={`Edit ${product.name}`} onClick={() => { setEditing(product); setAdding(false); setError(""); }}><Pencil size={16} /></Button><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${product.name}`} disabled={removingId === product.id} onClick={() => setDeleteConfirmation({ kind: "product", product })}>{removingId === product.id ? <LoaderCircle size={16} className="admin-spinner" /> : <Trash2 size={16} />}</Button></div></td></tr>)}</tbody></table></div>}
         </section> : activeSection === "checkout" ? <section className="admin-payment-panel">
           <div><p className="admin-eyebrow">CHECKOUT</p><h2>Bank account details</h2><p className="admin-muted">These details appear at checkout and on customer invoices.</p></div>
           <form className="admin-bank-form" onSubmit={saveBankDetails}>
@@ -330,11 +346,24 @@ function AdminPage() {
             <Button className="admin-primary-button" disabled={savingBankDetails}>{savingBankDetails && <LoaderCircle size={16} className="admin-spinner" />}Save bank details</Button>
           </form>
         </section> : activeSection === "reviews" ? <section className="admin-reviews-panel">
-          {loadingReviews ? <div className="admin-list-state"><LoaderCircle size={21} className="admin-spinner" />Loading reviews…</div> : reviews.length === 0 ? <div className="admin-list-state">No customer reviews have been submitted yet.</div> : <div className="admin-review-list">{reviews.map((review) => <article className="admin-review-card" key={review.id}><div className="admin-review-heading"><div><strong>{review.customerName}</strong><span>{review.productName} · {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} · {review.rating}/5</span></div><span className={`admin-review-status ${review.status}`}>{review.status === "pending" ? "Pending" : "Approved"}</span></div><p>{review.comment}</p><div className="admin-review-actions">{review.status === "pending" ? <Button type="button" className="admin-primary-button" disabled={updatingReviewId === review.id} onClick={() => moderateReview(review, "approve")}>{updatingReviewId === review.id ? <LoaderCircle className="admin-spinner" size={15} /> : <Check size={15} />}Approve</Button> : <Button type="button" variant="outline" disabled={updatingReviewId === review.id} onClick={() => moderateReview(review, "hide")}>Hide review</Button>}<Button type="button" variant="outline" className="admin-review-delete" disabled={updatingReviewId === review.id} onClick={() => moderateReview(review, "delete")}>{updatingReviewId === review.id ? <LoaderCircle className="admin-spinner" size={15} /> : <Trash2 size={15} />}Remove</Button></div></article>)}</div>}
+          {loadingReviews ? <div className="admin-list-state"><LoaderCircle size={21} className="admin-spinner" />Loading reviews…</div> : reviews.length === 0 ? <div className="admin-list-state">No customer reviews have been submitted yet.</div> : <div className="admin-review-list">{reviews.map((review) => <article className="admin-review-card" key={review.id}><div className="admin-review-heading"><div><strong>{review.customerName}</strong><span>{review.productName} · {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} · {review.rating}/5</span></div><span className={`admin-review-status ${review.status}`}>{review.status === "pending" ? "Pending" : "Approved"}</span></div><p>{review.comment}</p><div className="admin-review-actions">{review.status === "pending" ? <Button type="button" className="admin-primary-button" disabled={updatingReviewId === review.id} onClick={() => moderateReview(review, "approve")}>{updatingReviewId === review.id ? <LoaderCircle className="admin-spinner" size={15} /> : <Check size={15} />}Approve</Button> : <Button type="button" variant="outline" disabled={updatingReviewId === review.id} onClick={() => moderateReview(review, "hide")}>Hide review</Button>}<Button type="button" variant="outline" className="admin-review-delete" disabled={updatingReviewId === review.id} onClick={() => setDeleteConfirmation({ kind: "review", review })}>{updatingReviewId === review.id ? <LoaderCircle size={15} className="admin-spinner" /> : <Trash2 size={15} />}Remove</Button></div></article>)}</div>}
         </section> : <section className="admin-featured-panel"><div><p className="admin-eyebrow">HOME PAGE</p><h2>Featured card products</h2><p className="admin-muted">Choose up to 20 products for the rotating hero. A previous price marks a sale; set a product tag such as “Limited time” to display a special campaign label.</p></div><form onSubmit={saveFeaturedProducts}><div className="admin-featured-choices">{products.map((product) => { const selected = featuredIds.includes(product.id); return <div className="admin-featured-choice" key={product.id}><input id={`featured-${product.id}`} type="checkbox" aria-label={`Show ${product.name} in the featured card`} checked={selected} disabled={!selected && featuredIds.length >= 20} onChange={(event) => setFeaturedIds((current) => event.target.checked ? [...current, product.id] : current.filter((id) => id !== product.id))} /><img src={product.image} alt="" /><span><label htmlFor={`featured-${product.id}`}>{product.name}</label><small>{product.originalPrice && product.originalPrice > product.price ? "On sale" : product.tag || "Featured"}</small></span></div>; })}</div><Button className="admin-primary-button" disabled={savingFeatured || featuredIds.length === 0}>{savingFeatured && <LoaderCircle size={16} className="admin-spinner" />}Save featured card</Button></form></section>}
       </div>
     </div>
     {(adding || editing) && activeSection === "products" && <AdminProductEditor key={editing?.id ?? "new-product"} product={editing} saving={saving} onCancel={() => { setAdding(false); setEditing(null); setError(""); }} onSave={saveProduct} />}
+    <AlertDialog open={deleteConfirmation !== null} onOpenChange={(open) => { if (!open && !deleteInProgress) setDeleteConfirmation(null); }}>
+      <AlertDialogContent className="admin-delete-dialog">
+        <AlertDialogHeader className="admin-delete-dialog-header">
+          <span className="admin-delete-icon"><Trash2 size={18} aria-hidden="true" /></span>
+          <AlertDialogTitle className="admin-delete-title">{deleteConfirmation?.kind === "product" ? "Delete this product?" : "Delete this review?"}</AlertDialogTitle>
+          <AlertDialogDescription className="admin-delete-description">{deleteConfirmation?.kind === "product" ? `“${deleteConfirmation.product.name}” will be removed from your catalog. This action cannot be undone.` : "This customer review will be permanently removed. This action cannot be undone."}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter className="admin-delete-dialog-actions">
+          <Button type="button" variant="outline" className="admin-delete-cancel" disabled={deleteInProgress} onClick={() => setDeleteConfirmation(null)}>Cancel</Button>
+          <Button type="button" className="admin-delete-confirm" disabled={deleteInProgress} onClick={confirmDelete}>{deleteInProgress && <LoaderCircle size={15} className="admin-spinner" />}<Trash2 size={15} />Delete</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </main>;
 }
 
