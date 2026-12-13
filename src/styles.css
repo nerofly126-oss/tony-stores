@@ -594,7 +594,9 @@
 .featured-wrap { width: 100%; max-width: none; margin: 0; padding: 0; }
 .featured-card { width: 100%; min-height: 380px; aspect-ratio: 3.6 / 1; border-radius: 0; }
 .featured-loading-skeleton { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: #f2f2f2; }
-.featured-empty-state { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: #f2f2f2; color: #666; font-size: 14px; }
+.featured-empty-state { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; background: #f2f2f2; color: #666; }
+.featured-empty-state .brand-logo { gap: 12px; color: #202020; font-size: clamp(28px, 5vw, 64px); opacity: .24; }
+.featured-empty-state .brand-logo-nav-symbol { width: clamp(36px, 6vw, 76px); height: clamp(36px, 6vw, 76px); }
 .featured-loader { color: #1748d4; animation: featured-spin 850ms linear infinite; }
 @keyframes featured-spin { to { transform: rotate(360deg); } }
 @media (max-width: 700px) {

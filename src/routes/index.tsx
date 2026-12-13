@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/brand-logo";
 import { CatalogPageSkeleton } from "@/components/page-skeletons";
 import { PaginatedProductGrid } from "@/components/paginated-product-grid";
 import { categoryGroups } from "@/lib/catalog";
@@ -70,7 +71,7 @@ function Index() {
             <div className="featured-dots">{carouselProducts.map((product, index) => <button key={product.id} type="button" aria-label={`Show ${product.name}`} aria-pressed={index === featuredIndex} className={index === featuredIndex ? "is-active" : ""} onClick={() => setFeaturedIndex(index)} />)}</div>
             {carouselProducts.length > 1 && <div className="featured-arrows"><button type="button" aria-label="Previous featured product" onClick={() => setFeaturedIndex((featuredIndex - 1 + carouselProducts.length) % carouselProducts.length)}><ArrowLeft size={16} /></button><button type="button" aria-label="Next featured product" onClick={() => setFeaturedIndex((featuredIndex + 1) % carouselProducts.length)}><ArrowRight size={16} /></button></div>}
           </div>
-        </> : !featuredLoaded ? <div className="featured-loading-skeleton" role="status"><LoaderCircle className="featured-loader" size={34} aria-hidden="true" /><span className="sr-only">Loading featured products</span></div> : <div className="featured-empty-state">No featured products yet</div>}
+        </> : !featuredLoaded ? <div className="featured-loading-skeleton" role="status"><LoaderCircle className="featured-loader" size={34} aria-hidden="true" /><span className="sr-only">Loading featured products</span></div> : <div className="featured-empty-state" aria-label="TONY STORES"><BrandLogo /></div>}
       </div>
     </section>
     <section className="catalog" id="catalog">

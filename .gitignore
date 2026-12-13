@@ -19,8 +19,6 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
-.env
-.env.*
 !.env.example
 
 # Local agent and credential data
@@ -33,7 +31,6 @@ dist-ssr
 .dev.vars
 
 # Editor directories and files
-.vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
@@ -42,3 +39,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+config.bat
