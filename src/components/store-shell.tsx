@@ -65,7 +65,7 @@ export function StoreShell({ children }: { children: ReactNode }) {
           </div>
         </nav>
       </div>
-      <div className="footer-legal"><span>© 2026 TONY STORES</span><span>Gadgets &amp; accessories · Store opening soon</span></div>
+      <div className="footer-legal"><span>© 2026 TONY STORES</span><span>Gadgets &amp; accessories</span></div>
     </footer>
   </>;
 }

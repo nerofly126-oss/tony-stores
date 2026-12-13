@@ -52,7 +52,7 @@ export const Route = createFileRoute("/checkout")({
       { property: "og:title", content: "TONY STORES" },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://tonystores.vercel.app/checkout" },
-      { property: "og:image", content: "https://tonystores.vercel.app/tony-stores-share.png" },
+      { property: "og:image", content: "https://tonystores.vercel.app/tony-stores-share-square.png" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
